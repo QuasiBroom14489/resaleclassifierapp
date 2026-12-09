@@ -1,0 +1,9 @@
+---
+import Base from "../layouts/Base.astro";
+import App from "../components/App.tsx";
+import "../styles/app.css";
+---
+<Base active="grade">
+  <App client:load />
+  <noscript><p class="card">This page needs JavaScript to run the grader in your browser.</p></noscript>
+</Base>

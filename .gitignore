@@ -24,3 +24,8 @@ scratch/
 .env.*
 .DS_Store
 *.egg-info/
+web/public/pyodide/
+web/public/data/market.json
+web/public/py/
+eval/logs/
+.claude/
