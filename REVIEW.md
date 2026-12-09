@@ -16,7 +16,7 @@ You said you'd review the text and UI/UX choices. This is everything that needs 
 - The grade card's **band line** ("Could land anywhere from B to A…") hides when both ends of the range give the same letter.
 - **Example chips** run A to F under the frozen settings: Funko Pop $8 (A), Kate Spade wallet $32 (B), PINK hoodie $18 (C), Nike Air Max 90 $30 (D), Air Jordan 11 $120 (F). Funko is the default. The Nike ask moved from $25 to $30 to make it the D.
 - **X-ray** opens below the results, with `X` as the shortcut and `?xray=1` as a shareable link.
-- **Hash view** opens on the lookup with the most probes, so it shows a collision first.
+- **Hash view** opens on the lookup with the most probes, so an example with a collision (Nike's "90") shows it first. The default Funko example has none.
 - **Nav** link "The data structures ↗" goes to your public submission repo. It's hidden on phones.
 
 ## 4. What the backtest decided (done, test set now spent)
