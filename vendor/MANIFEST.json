@@ -1,0 +1,15 @@
+{
+  "source": "github.com/QuasiBroom14489/ResaleClassifier",
+  "ref": "dd6e936",
+  "sha": "dd6e936cfa64cd7f963f5882cfe8a79efa72c51a",
+  "note": "Hand-written by Zane for CSE 20312. Never edit; re-vendor instead.",
+  "files": {
+    "vendor/resale_grader/hashmap.py": "fca15b5eca8eab2837778060a15689b9985a9db412abb851c38a7821f212e27a",
+    "vendor/resale_grader/search.py": "ca989b3b9266ef6ac9abb96edfd68fa47753795ecd1141fd3925dc540e954025",
+    "vendor/resale_grader/pricing.py": "cd875732e504d4daa4ebf04a0373bb352b539a68f5c2dd6ee827b7c38ae3adca",
+    "vendor/resale_grader/__init__.py": "f8a58aea79efbb7ee77dafb78189e37053531cc7d1480f47125c8162cb4b9cf5",
+    "vendor/tests/test_hahshmap.py": "890655124b39a920286bba676e23c23c4ec2407d00938b753aa8c47d9b980151",
+    "vendor/tests/test_pricing.py": "85ada123cb5d2d400866285ff40cd5f4e6fb298df6598498f0349ed0da4e6bd0",
+    "vendor/tests/test_search.py": "825a3271569e4f5de22e4207f499aecd1574fc59d31ba9dc34db87e40b6f6f2d"
+  }
+}
