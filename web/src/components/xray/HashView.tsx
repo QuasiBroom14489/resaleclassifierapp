@@ -9,9 +9,19 @@ function reduced() {
 }
 
 export default function HashView({ lookups, stats }: { lookups: LookupEv[]; stats: MarketStats | null }) {
-  const [sel, setSel] = useState(0);
+  const busiest = lookups.reduce((b, l, i) => (l.probes.length > lookups[b].probes.length ? i : b), 0);
+  const [sel, setSel] = useState(busiest);
+  const sig = lookups.map((l) => l.map + l.key).join("|");
+  useEffect(() => setSel(busiest), [sig]);
   const [step, setStep] = useState(-1); // -1 = before hashing; 0..steps.length-1 hashing; then probes
   const [playing, setPlaying] = useState(false);
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 600px)");
+    const on = () => setNarrow(mq.matches);
+    on(); mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
   const timer = useRef<number | null>(null);
   const ev = lookups[Math.min(sel, lookups.length - 1)];
 
@@ -42,6 +52,13 @@ export default function HashView({ lookups, stats }: { lookups: LookupEv[]; stat
   }, [ev, nChars]);
 
   if (!ev) return null;
+  const all = ev.window.map((st, j) => [st, ev.window_lo + j] as const);
+  const lastSlot = ev.probes.length ? ev.probes[ev.probes.length - 1].slot : ev.home;
+  const half = narrow ? 8 : 17;
+  const center = Math.max(ev.home, lastSlot - half + 2) - ev.window_lo;
+  const lo = Math.max(0, Math.min(center - (narrow ? 5 : 16), all.length - 2 * half));
+  const shown = all.slice(lo, lo + 2 * half);
+  const full = shown.filter(([st]) => st === "occupied").length / Math.max(1, shown.length);
   const hashedChars = Math.min(step + 1, nChars);
   const probeIdx = step - nChars; // index into probes shown so far
   const curH = hashedChars > 0 ? ev.steps[hashedChars - 1][1] : 5381;
@@ -64,11 +81,14 @@ export default function HashView({ lookups, stats }: { lookups: LookupEv[]; stat
         <h3>Hash map lookups</h3>
         <p className="muted">Every filter and title word becomes one lookup in Zane's hash map. Pick one to replay it.</p>
       </div>
-      <div className="pills" role="tablist" aria-label="Lookups">
+      <div className="pills" role="group" aria-label="Lookups to replay">
         {lookups.map((l, i) => (
-          <button key={i} role="tab" aria-selected={i === sel} className={`pill ${i === sel ? "on" : ""}`} onClick={() => setSel(i)}>
+          <button key={i} aria-pressed={i === sel}
+            aria-label={`${MAP_LABEL[l.map] ?? l.map}: ${l.key}${l.found ? "" : ", not found"}${l.probes.length > 1 ? `, ${l.probes.length} probes` : ""}`}
+            className={`pill ${i === sel ? "on" : ""}`} onClick={() => setSel(i)}>
             <span className="faint">{MAP_LABEL[l.map] ?? l.map}</span> {l.key}
             {!l.found && <span className="faint"> · miss</span>}
+            {l.probes.length > 1 && <span className="probe-n"> · {l.probes.length} probes</span>}
           </button>
         ))}
       </div>
@@ -106,19 +126,24 @@ export default function HashView({ lookups, stats }: { lookups: LookupEv[]; stat
       </div>
 
       <p className="label">2 · linear probing from slot {ev.home.toLocaleString()}</p>
-      <div className="slots" style={{ gridTemplateColumns: `repeat(${Math.min(ev.window.length, 34)}, minmax(0, 1fr))` }}>
-        {ev.window.slice(0, 34).map((st, j) => {
-          const slot = ev.window_lo + j;
+      <div className="slots" style={{ gridTemplateColumns: `repeat(${shown.length}, minmax(0, 1fr))` }}>
+        {shown.map(([st, slot]) => {
           const ps = stateAt.get(slot);
           const cls = ps ? `p-${ps}` : `s-${st}`;
           return (
             <span key={slot} className={`slot ${cls} ${slot === ev.home ? "home" : ""} ${lastProbe?.slot === slot ? "cur" : ""}`}
               title={`slot ${slot}: ${ps ?? st}`}>
-              {slot === ev.home || ps ? <em>{slot}</em> : null}
+              {lastProbe?.slot === slot ? <em>{slot.toLocaleString()}</em> : null}
             </span>
           );
         })}
       </div>
+      {full >= 0.8 && (
+        <p className="muted small cluster">
+          {full === 1 ? `Every slot in view is full.` : `${Math.round(full * 100)}% of the slots in view are full.`}{" "}
+          Keys whose homes land close together fill a solid run, and a lookup that starts inside the run steps past its neighbors until it finds its key or an empty slot. This is called primary clustering.
+        </p>
+      )}
       <p className="legend mono muted">
         <i className="sw s-occupied" /> filled <i className="sw s-empty" /> empty <i className="sw p-occupied" /> probed, collision <i className="sw p-match" /> match
         {ev.window.includes("tombstone") && <><i className="sw s-tombstone" /> tombstone</>}

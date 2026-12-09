@@ -17,7 +17,8 @@ const {
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content="/og.png" />
+    <meta property="og:image" content={new URL("/og.png", Astro.site ?? "https://resale.zanenaz.com").href} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0e1116" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
@@ -37,11 +38,11 @@ const {
     </main>
     <footer class="foot">
       <p>
-        Data structures (hash map, attribute index, price stats): hand-written by Zane Johnson for CSE 20312 at Notre Dame,
-        <a href="https://github.com/QuasiBroom14489/ResaleClassifier" rel="noopener">source</a>.
+        Data structures (hash map, attribute index, price stats): hand-written by Zane Johnson for CSE 20312 at Notre Dame
+        (<a href="https://github.com/QuasiBroom14489/ResaleClassifier" rel="noopener">source</a>).
         Grader, app, and visualizations: built with AI assistance.
       </p>
-      <p class="faint">Prices come from the 2017–18 Mercari Kaggle release, and fee schedules are as of Dec 2026. These are estimates, not financial advice.</p>
+      <p class="faint">Prices come from the 2017–18 Mercari Kaggle release, and fee schedules are as of October 2026. These are estimates, not financial advice.</p>
     </footer>
   </body>
 </html>

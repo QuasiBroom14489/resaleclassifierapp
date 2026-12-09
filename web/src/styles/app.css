@@ -145,11 +145,12 @@ kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line-2)
 .gauge-limit { position: absolute; top: -4px; height: 20px; border-left: 2px dashed #f0b46b; }
 .slots { display: grid; gap: 3px; }
 .slot { position: relative; height: 34px; border-radius: 4px; display: flex; align-items: flex-end; justify-content: center; transition: background .18s, box-shadow .18s; }
-.slot em { font-style: normal; font-family: var(--mono); font-size: 9px; color: var(--muted); padding-bottom: 2px; }
+.slots { margin-bottom: 14px; }
+.slot em { position: absolute; top: calc(100% + 3px); font-style: normal; font-family: var(--mono); font-size: 10px; color: var(--ink-2); white-space: nowrap; }
 .s-empty { background: #1a2028; } .s-occupied { background: #2e3743; } .s-tombstone { background: repeating-linear-gradient(45deg, #3a3150 0 4px, #1a2028 4px 8px); }
-.p-occupied { background: var(--probe); } .p-occupied em { color: var(--probe-ink); }
+.p-occupied { background: var(--probe); }
 .p-tombstone { background: repeating-linear-gradient(45deg, var(--probe) 0 4px, #4a3a1a 4px 8px); }
-.p-match { background: var(--match); } .p-match em { color: #06121b; font-weight: 700; }
+.p-match { background: var(--match); }
 .p-empty { background: #1a2028; box-shadow: inset 0 0 0 2px #ff9b85; }
 .slot.home::before { content: "home"; position: absolute; top: -15px; font-family: var(--mono); font-size: 9px; color: var(--probe); }
 .slot.cur { box-shadow: 0 0 0 2px var(--ink); }
@@ -230,6 +231,28 @@ kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line-2)
   .race-row { grid-template-columns: 110px 1fr 70px; }
   .hide-sm { display: none; }
   .slots { gap: 2px; }
-  .slot { height: 26px; }
+  .slot { height: 30px; }
+
   .ch { min-width: 30px; }
 }
+
+/* content pages */
+.prose-page { max-width: 860px; display: grid; gap: 16px; margin: 8px auto 0; }
+.prose-page h1 { font-size: 32px; }
+.prose-page a { color: var(--accent); }
+.tight { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+.acc { display: grid; gap: 8px; margin-top: 12px; }
+.acc-row { display: grid; grid-template-columns: minmax(0, 1.4fr) 1fr 56px; gap: 12px; align-items: center; font-size: 14px; }
+.acc-row b { font-weight: 500; }
+.acc-row.me b { color: var(--accent); font-weight: 600; }
+.acc-bar { height: 12px; background: var(--card-2); border-radius: 3px; overflow: hidden; }
+.acc-bar i { display: block; height: 100%; background: #4b5563; }
+.acc-row.me .acc-bar i { background: var(--accent); }
+.acc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 700px) { .acc-grid { grid-template-columns: 1fr; } .acc-row { grid-template-columns: 1fr 56px; } .acc-row .acc-bar { display: none; } }
+
+@media (max-width: 600px) {
+  .top nav { gap: 14px; }
+  .top nav a[href^="https://github.com"] { display: none; }
+}
+.probe-n { color: var(--probe); }
