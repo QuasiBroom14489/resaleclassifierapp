@@ -1,0 +1,31 @@
+# For Zane to review before Fri Dec 11, 3:00 PM
+
+You said you'd review the text and UI/UX choices. This is everything that needs your eyes, in priority order.
+
+## 1. Copy that speaks for you
+- **Hero line** (`web/src/components/App.tsx`): "Then turn on X-ray to watch the hash map and indexes **I** built for CSE 20312…" It's first person, as if you wrote it. Keep it, or switch to "Zane built"?
+- **Credits footer** (`web/src/layouts/Base.astro`) and **"Whose code is whose"** (`web/src/pages/data.astro`): check that the split between your code and the AI-built parts is accurate.
+- **Explanation drafts** (`web/src/content/explain.ts`): every entry is `draft-from-code`. They describe only what the code does, never your reasons. Replace them with your README text when it's written; dev builds show a yellow "draft" badge until then.
+
+## 2. Things in your submission worth knowing (nothing was changed there)
+- **Intersection cost.** Your notes say smallest-first intersection costs about the size of the smallest list. In CPython, `set.intersection_update(list)` walks the whole list it's given, so the real cost is O(Σ list lengths). Starting from the smallest list keeps the working set small, but it doesn't skip reading the bigger lists. The Big-O table on the site says O(Σ list lengths). Worth knowing for the oral exam.
+- **HashMap quirks** (PLAN.md §1b) are worked around in `grader/`, never patched. If you fix any of them in the submission, re-vendor with `tools/vendor_submission.py` and the site picks up the fix.
+- **Fun fact for your README:** "7r" and "90" have the *same* djb2 hash (33·55+114 = 33·57+48), so in the Nike example the lookup for "90" probes past "7r" and "7s" before finding its slot. The X-ray shows this.
+
+## 3. UI decisions you might want to change
+- The grade card's **band line** ("Could land anywhere from B to A…") hides when both ends of the range give the same letter.
+- **Example chips** run A to F under the frozen settings: Funko Pop $8 (A), Kate Spade wallet $32 (B), PINK hoodie $18 (C), Nike Air Max 90 $30 (D), Air Jordan 11 $120 (F). Funko is the default. The Nike ask moved from $25 to $30 to make it the D.
+- **X-ray** opens below the results, with `X` as the shortcut and `?xray=1` as a shareable link.
+- **Hash view** opens on the lookup with the most probes, so it shows a collision first.
+- **Nav** link "The data structures ↗" goes to your public submission repo. It's hidden on phones.
+
+## 4. What the backtest decided (done, test set now spent)
+- **Tuning** (4,000 validation listings) picked **digit matching off**: 29.5% median error vs 30.0% with it on, and it grades more listings. `thresh_03` scored lower (28.6%) but graded only 89%, below the 95% floor, so it was excluded. The settings were frozen in `eval/preregistered/test_v1.json` before the test ran.
+- **Test** (20,000 unseen listings, run once): 29% median error, vs 37% for your search + `priceStats`, 42% for a category median and 47% for a global median. Error falls by confidence: High 21%, Medium 31%, Low 40%. Range coverage was 49% against 44% expected. All three pre-registered expectations held.
+- **Caveat on the page:** 31% of test listings have a near-identical relist in the index. Without them the error is 31%.
+- **Trade-off:** with digits off, an "iPhone 7" title can match iPhone 6 listings. The site now grades with the frozen settings, so `/accuracy` describes exactly what runs. To turn digits back on, log it as a v2; don't change it silently.
+
+## 5. Before it goes live (needs you)
+- Create the GitHub repo (public or private?) and push `build/v1`. I haven't done either.
+- Log in to Vercel (authorize the Vercel connector via `/mcp`, or run `vercel login`) and choose the domain (`resale.zanenaz.com`?).
+- Merge `build/v1` into `main` yourself.

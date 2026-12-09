@@ -27,7 +27,7 @@ async function boot() {
   const tData = performance.now();
 
   post({ status: "building-index" });
-  const stats = JSON.parse(web.init(cols));
+  const stats = JSON.parse(web.init(cols, JSON.stringify(manifest.opts || {})));
   post({
     status: "ready", stats, submission_sha: manifest.submission_sha,
     timing: { python_ms: tPy - t0, data_ms: tData - tPy, build_ms: performance.now() - tData, total_ms: performance.now() - t0 },

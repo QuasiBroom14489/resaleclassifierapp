@@ -1,0 +1,176 @@
+{
+ "version": 1,
+ "generated": "2026-12-09",
+ "rows_total": 1481661,
+ "index_rows": 1185456,
+ "test_n": 20000,
+ "config": {
+  "k": 20,
+  "thresh": 0.2,
+  "cap": 0.05,
+  "min_comps": 5,
+  "condition_mode": "pm1",
+  "max_scan": 5000,
+  "digits_must_match": false
+ },
+ "preregistered": {
+  "frozen_at": "2026-12-09T00:09:31",
+  "git_sha": "5d832bb",
+  "config": {
+   "k": 20,
+   "thresh": 0.2,
+   "cap": 0.05,
+   "min_comps": 5,
+   "condition_mode": "pm1",
+   "max_scan": 5000,
+   "digits_must_match": false
+  },
+  "test_sample": {
+   "seed": 9,
+   "n": 20000,
+   "split": "bucket 9 = blake2b(train_id) % 10"
+  },
+  "expectations": [
+   "grader median APE lower than the category_full baseline",
+   "error falls as confidence rises (High < Medium < Low)",
+   "p25-p75 coverage near its n-specific expectation (n-1)/(2(n+1)), not 50%"
+  ]
+ },
+ "results": {
+  "grader": {
+   "n": 20000,
+   "graded_rate": 0.9796,
+   "mae": 10.82921600653328,
+   "median_ape": 0.2909090909090909,
+   "within_25": 0.4565128623928134,
+   "coverage": 0.4915781951817068,
+   "coverage_expected": 0.44086265402517094
+  },
+  "global": {
+   "n": 20000,
+   "graded_rate": 1.0,
+   "mae": 16.26765,
+   "median_ape": 0.46875,
+   "within_25": 0.2782,
+   "coverage": null,
+   "coverage_expected": null
+  },
+  "category_top": {
+   "n": 20000,
+   "graded_rate": 1.0,
+   "mae": 16.0704,
+   "median_ape": 0.4722222222222222,
+   "within_25": 0.2719,
+   "coverage": null,
+   "coverage_expected": null
+  },
+  "category_full": {
+   "n": 20000,
+   "graded_rate": 1.0,
+   "mae": 14.6857,
+   "median_ape": 0.4166666666666667,
+   "within_25": 0.32535,
+   "coverage": null,
+   "coverage_expected": null
+  },
+  "submission": {
+   "n": 20000,
+   "graded_rate": 1.0,
+   "mae": 13.104675,
+   "median_ape": 0.3684210526315789,
+   "within_25": 0.366,
+   "coverage": null,
+   "coverage_expected": null
+  },
+  "on_graded_rows": {
+   "global": {
+    "n": 19592,
+    "graded_rate": 1.0,
+    "mae": 16.158942425479786,
+    "median_ape": 0.46875,
+    "within_25": 0.27848101265822783,
+    "coverage": null,
+    "coverage_expected": null
+   },
+   "category_top": {
+    "n": 19592,
+    "graded_rate": 1.0,
+    "mae": 15.961259697835851,
+    "median_ape": 0.4722222222222222,
+    "within_25": 0.2721518987341772,
+    "coverage": null,
+    "coverage_expected": null
+   },
+   "category_full": {
+    "n": 19592,
+    "graded_rate": 1.0,
+    "mae": 14.560764597795018,
+    "median_ape": 0.4166666666666667,
+    "within_25": 0.3263576970191915,
+    "coverage": null,
+    "coverage_expected": null
+   },
+   "submission": {
+    "n": 19592,
+    "graded_rate": 1.0,
+    "mae": 12.946304614128216,
+    "median_ape": 0.3684210526315789,
+    "within_25": 0.3680583911800735,
+    "coverage": null,
+    "coverage_expected": null
+   }
+  },
+  "grader_no_relists": {
+   "n": 13719,
+   "graded_rate": 0.9766746847437859,
+   "mae": 11.334577207254272,
+   "median_ape": 0.3125,
+   "within_25": 0.4310769460407493,
+   "coverage": 0.4749608179714904,
+   "coverage_expected": 0.4377379789516589
+  },
+  "relist_share": 0.31405,
+  "by_tier": {
+   "High": {
+    "n": 5841,
+    "graded_rate": 1.0,
+    "mae": 7.631527135764424,
+    "median_ape": 0.21311475409836064,
+    "within_25": 0.5820921075158363,
+    "coverage": 0.47354904982023627,
+    "coverage_expected": 0.45193429964207343
+   },
+   "Medium": {
+    "n": 10040,
+    "graded_rate": 1.0,
+    "mae": 10.447659362549802,
+    "median_ape": 0.3125,
+    "within_25": 0.4301792828685259,
+    "coverage": 0.5031872509960159,
+    "coverage_expected": 0.44089621598065765
+   },
+   "Low": {
+    "n": 3711,
+    "graded_rate": 1.0,
+    "mae": 16.894570196712476,
+    "median_ape": 0.4,
+    "within_25": 0.33009970358393964,
+    "coverage": 0.48854756130423066,
+    "coverage_expected": 0.42334542306817435
+   },
+   "Insufficient": {
+    "n": 408,
+    "graded_rate": 0
+   }
+  },
+  "latency_ms": {
+   "p50": 13.792708494293038,
+   "p95": 45.87629200250376
+  }
+ },
+ "build_ms": {
+  "attribute_index": 9543.161957990378,
+  "tokenize": 2503.88025000575,
+  "keyword_index": 4050.7402920047753
+ }
+}

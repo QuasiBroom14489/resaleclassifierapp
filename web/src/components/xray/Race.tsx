@@ -87,7 +87,7 @@ export default function Race({ initial, ready, filters }: { initial: RaceOut | n
 }
 
 function BenchChart({ bench }: { bench: Bench }) {
-  const W = 560, H = 220, P = { l: 56, r: 92, t: 12, b: 34 };
+  const W = 580, H = 220, P = { l: 56, r: 112, t: 12, b: 34 };
   const pts = bench.search;
   const xs = pts.map((p) => p.rows);
   const ys = pts.flatMap((p) => [p.linear_ms, p.custom_ms, p.dict_ms]).filter((v) => v > 0);
@@ -99,6 +99,12 @@ function BenchChart({ bench }: { bench: Bench }) {
     { k: "custom_ms", label: "Zane's HashMap", cls: "idx" },
     { k: "dict_ms", label: "dict", cls: "dct" },
   ] as const;
+  // End labels: nudge apart when lines finish close together (HashMap and dict nearly coincide).
+  const labelY: Record<string, number> = {};
+  series
+    .map((s) => { const p = pts.filter((d) => d[s.k] > 0); return { k: s.k, y: p.length ? ly(p[p.length - 1][s.k]) + 4 : 0 }; })
+    .sort((a, b) => a.y - b.y)
+    .forEach((l, i, arr) => { labelY[l.k] = i > 0 ? Math.max(l.y, labelY[arr[i - 1].k] + 14) : l.y; });
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="bench" role="img" aria-label="Query time versus number of listings, log-log scale">
       {Array.from({ length: y1 - y0 + 1 }, (_, i) => y0 + i).map((e) => (
@@ -116,7 +122,7 @@ function BenchChart({ bench }: { bench: Bench }) {
           <g key={s.k} className={`ser ${s.cls}`}>
             <polyline points={p.map((d) => `${lx(d.rows)},${ly(d[s.k])}`).join(" ")} />
             {p.map((d) => <circle key={d.rows} cx={lx(d.rows)} cy={ly(d[s.k])} r={3.5} />)}
-            <text x={lx(last.rows) + 8} y={ly(last[s.k]) + 4} className="ser-label">{s.label}</text>
+            <text x={lx(last.rows) + 8} y={labelY[s.k]} className="ser-label">{s.label}</text>
           </g>
         );
       })}

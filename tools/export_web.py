@@ -48,7 +48,12 @@ def main() -> None:
             shutil.copyfile(src_dir / n, out / pkg / n)
             files.append(f"{pkg}/{n}")
     manifest = json.loads((ROOT / "vendor" / "MANIFEST.json").read_text())
-    (out / "manifest.json").write_text(json.dumps({"files": files, "submission_sha": manifest["sha"]}, indent=1))
+    # The site grades with the settings frozen by the pre-registered backtest, so /accuracy describes what runs.
+    prereg = ROOT / "eval" / "preregistered" / "test_v1.json"
+    opts = {}
+    if prereg.exists():
+        opts = {k: v for k, v in json.loads(prereg.read_text())["config"].items() if k not in ("extra", "fee_preset")}
+    (out / "manifest.json").write_text(json.dumps({"files": files, "submission_sha": manifest["sha"], "opts": opts}, indent=1))
     print(f"py/: {len(files)} files")
 
 

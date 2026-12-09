@@ -46,7 +46,7 @@ def main() -> None:
     out = {"generated": time.strftime("%Y-%m-%d"), "machine": f"{platform.machine()} · Python {platform.python_version()}",
            "queries": QUERIES, "search": [], "build": []}
     for n in sizes:
-        rows = full if n == len(full) else rnd.sample(full, n)
+        rows = full[:n]  # contiguous slice: random samples scatter rows in memory and skew scan times
         frame = ListingsFrame(rows)
         idx_c, idx_d = AttributeIndex(mapUsed=HashMap), AttributeIndex(mapUsed=dict)
         t0 = time.perf_counter(); idx_c.build(frame); bc = (time.perf_counter() - t0) * 1000
