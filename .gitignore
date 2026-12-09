@@ -1,0 +1,25 @@
+# Data: Kaggle Mercari is license-restricted; never commit rows
+data/
+*.tsv
+*.tsv.gz
+*.7z
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Node / web
+node_modules/
+dist/
+.astro/
+.vercel/
+
+# Local scratch copies of the submission (pre-vendoring)
+scratch/
+
+# Secrets / OS
+.env
+.env.*
+.DS_Store
