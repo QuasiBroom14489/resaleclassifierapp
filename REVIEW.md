@@ -2,6 +2,14 @@
 
 You said you'd review the text and UI/UX choices. This is everything that needs your eyes, in priority order.
 
+## 0. New on Dec 10: "who built what" (review before the exam)
+- **X-ray owner tags.** Every rail stage and panel now says whose code ran (gold "Zane", solid) and who drew the view (lavender "AI", dashed). Check the labels read right to you.
+- **Explanations now quote you.** Your `README.md` + `docs/analysis.md` landed at `ce48b60` (code there is byte-identical to the vendored `dd6e936`, so no re-vendor). 8 of 9 X-ray explanations now quote `docs/analysis.md` word for word, tagged "in his words"; djb2 stays an AI summary because your docs don't cover it. The Big-O table now quotes your §5 table, plus one AI row (the heap).
+- **"Whose code ran" panel.** Each grade is re-run under `sys.setprofile` and every call is sorted by file. Numbers are calls, not time; the panel says so.
+- **New `/built` page** ("Who built what" in the nav and footer): your README's scope quote, a lines-of-code split, the 14 of your 17 functions the app calls, the sha256 lock table, and who decided what. It also shows your README's AI note verbatim ("I used AI during development for explanation and documentation."). Remove that line if you'd rather not repeat it on the site.
+- **Your README lists `docs/` as "Technical analysis and AI disclosure"**, but `ce48b60` has no disclosure file in `docs/` (only `PROPOSAL.md` and `analysis.md`). Worth fixing in your repo by hand before you submit.
+- **Deploy note:** `.gitignore`'s unanchored `data/` also ignores `web/public/data/`, so `examples.json`, `report.json`, `bench.json`, `catalog.json` and `provenance.json` aren't in git. A Vercel build from the repo would miss them. Anchoring it to `/data/` is your call (market.json would stay ignored by its own line).
+
 ## 1. Copy that speaks for you
 - **Hero line** (`web/src/components/App.tsx`): "Then turn on X-ray to watch the hash map and indexes **I** built for CSE 20312…" It's first person, as if you wrote it. Keep it, or switch to "Zane built"?
 - **Credits footer** (`web/src/layouts/Base.astro`) and **"Whose code is whose"** (`web/src/pages/data.astro`): check that the split between your code and the AI-built parts is accurate.

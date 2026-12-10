@@ -1,4 +1,6 @@
 import type { GradeResult, TraceEvent } from "../../lib/types";
+import { STAGE_OWNER } from "../../lib/provenance";
+import { OwnerTag, RanBy } from "./Owner";
 
 export const STAGES = [
   { id: "words", name: "Words", panel: "xr-words" },
@@ -27,8 +29,9 @@ export default function Rail({ r, events }: { r: GradeResult; events: TraceEvent
   return (
     <nav className="rail" aria-label="Pipeline stages">
       {STAGES.map((s, i) => (
-        <button key={s.id} className="stage" onClick={() => go(s.panel)} style={{ animationDelay: `${i * 70}ms` }}>
-          <span className="st-n mono">{i + 1}</span>
+        <button key={s.id} className={`stage by-${STAGE_OWNER[s.id].who}`} onClick={() => go(s.panel)} style={{ animationDelay: `${i * 70}ms` }}
+          title={STAGE_OWNER[s.id].what}>
+          <span className="st-n mono">{i + 1} <OwnerTag who={STAGE_OWNER[s.id].who} short /></span>
           <span className="st-name">{s.name}</span>
           <span className="st-c mono">{counts[s.id]}</span>
         </button>
@@ -46,6 +49,7 @@ export function WordsPanel({ events }: { events: TraceEvent[] }) {
       <div className="xr-head">
         <h3>Words</h3>
         <p className="muted">The title is lowercased, accents are folded, and it's split into words. Common filler words and single letters are dropped, but numbers stay ("iPhone 7" shouldn't match an iPhone 6).</p>
+        <RanBy ran="tokenize (grader/tokenize.py)" ranWho="ai" drawn="Rail.tsx" />
       </div>
       <p className="mono raw">"{t.raw}"</p>
       <div className="toks">

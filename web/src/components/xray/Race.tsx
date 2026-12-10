@@ -3,6 +3,7 @@ import type { RaceOut } from "../../lib/types";
 import { engine } from "../../engine/client";
 import { COMPLEXITY } from "../../content/explain";
 import ExplainBox from "./Explain";
+import { OwnerTag, RanBy } from "./Owner";
 
 interface Bench {
   generated: string;
@@ -41,6 +42,7 @@ export default function Race({ initial, ready, filters }: { initial: RaceOut | n
       <div className="xr-head">
         <h3>Index vs. linear scan</h3>
         <p className="muted">The same filters run through Zane's indexed <code>search</code> and his <code>searchLinear</code>, with results checked to be identical.</p>
+        <RanBy ran="AttributeIndex.search · searchLinear (search.py)" drawn="Race.tsx · timing harness in grader/web.py" />
       </div>
       {race && (
         <div className="race">
@@ -76,10 +78,10 @@ export default function Race({ initial, ready, filters }: { initial: RaceOut | n
           </p>
         </>
       )}
-      <p className="label">Big-O at a glance</p>
+      <p className="label">Big-O at a glance <span className="faint">· Zane's rows quote his docs/analysis.md §5</span></p>
       <table className="cx-table">
-        <thead><tr><th>Operation</th><th>Cost</th><th className="hide-sm">Note</th></tr></thead>
-        <tbody>{COMPLEXITY.map((c) => <tr key={c.op}><td>{c.op}</td><td className="mono">{c.cost}</td><td className="muted hide-sm">{c.note}</td></tr>)}</tbody>
+        <thead><tr><th>Operation</th><th>Cost</th><th className="hide-sm">Note</th><th>Source</th></tr></thead>
+        <tbody>{COMPLEXITY.map((c) => <tr key={c.op}><td>{c.op}</td><td className="mono">{c.cost}</td><td className="muted hide-sm">{c.note}</td><td><OwnerTag who={c.who} short /></td></tr>)}</tbody>
       </table>
       <ExplainBox ids={["linear", "dict"]} />
     </div>

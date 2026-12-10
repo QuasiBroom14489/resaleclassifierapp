@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { LookupEv, MarketStats } from "../../lib/types";
 import ExplainBox from "./Explain";
+import { RanBy } from "./Owner";
 
 const MAP_LABEL: Record<string, string> = { brand: "brand map", category: "category map", condition: "condition map", keyword: "word index" };
 
@@ -80,6 +81,7 @@ export default function HashView({ lookups, stats }: { lookups: LookupEv[]; stat
       <div className="xr-head">
         <h3>Hash map lookups</h3>
         <p className="muted">Every filter and title word becomes one lookup in Zane's hash map. Pick one to replay it.</p>
+        <RanBy ran="HashMap.hash · HashMap.get (hashmap.py)" drawn="HashView.tsx · replayed by grader/trace.py, checked against his get()" />
       </div>
       <div className="pills" role="group" aria-label="Lookups to replay">
         {lookups.map((l, i) => (

@@ -29,7 +29,8 @@ const sha: string | undefined = loadManifest()?.submission_sha;
       <p class="label">Whose code is whose</p>
       <ul class="small muted tight">
         <li><b>Zane Johnson (CSE 20312):</b> the open-addressing HashMap (djb2, linear probing, resizing), the AttributeIndex with category prefixes and smallest-first intersection, the price-range binary search, the linear-scan baseline, and priceStats. The site runs his submitted code unmodified{sha ? ` (commit ${sha.slice(0, 7)})` : ""}, checked by hash.</li>
-        <li><b>Built with AI assistance:</b> the grader on top (tokenizer, word index, similarity, fallback ladder, fees, grades, confidence), the backtest, this site, and the visualizations. The X-ray replays his code step by step and checks every replay against what his code actually returned.</li>
+        <li><b>Written by AI (Claude), at Zane's direction:</b> the grader on top (tokenizer, word index, similarity, fallback ladder, fees, grades, confidence), the backtest, this site, and the visualizations. The X-ray replays his code step by step and checks every replay against what his code actually returned.</li>
+        <li><a href="/built">Who built what</a> measures the split: lines, the exact functions called, and the hash check.</li>
       </ul>
     </section>
     <section class="card">

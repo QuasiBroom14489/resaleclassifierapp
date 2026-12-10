@@ -52,7 +52,10 @@ export interface IntersectEv {
 
 export interface TraceEvent { seq: number; stage: string; t: string; [k: string]: any }
 
-export interface GradeOut { result: GradeResult; events: TraceEvent[]; stage_ms_traced?: Record<string, number> }
+export interface GradeOut {
+  result: GradeResult; events: TraceEvent[]; stage_ms_traced?: Record<string, number>;
+  calls?: { zane: number; ai: number; zane_by_fn: Record<string, number> };
+}
 
 export interface RaceOut {
   filters: Record<string, any>; matches: number; indexed_ms: number; linear_ms: number; rows: number; intersect: IntersectEv;

@@ -13,3 +13,4 @@ export const loadManifest = () => {
   const p = fileURLToPath(new URL("../../public/py/manifest.json", import.meta.url));
   return existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : null;
 };
+export const readProvenance = () => read("provenance.json");

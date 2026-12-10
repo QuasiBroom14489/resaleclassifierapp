@@ -11,6 +11,7 @@ import HashView from "./xray/HashView";
 import Race from "./xray/Race";
 import Rail, { WordsPanel } from "./xray/Rail";
 import ExplainBox from "./xray/Explain";
+import { Legend, RanBy, WhoRan } from "./xray/Owner";
 
 interface Report {
   test_n: number; index_rows: number;
@@ -173,13 +174,15 @@ export default function App() {
           <>
             <div className="xr-title">
               <h2>X-ray <span className="muted">· how "{r.query.title}" got {r.letter ? `a ${r.letter}` : "no grade"}</span></h2>
-              <p className="muted small">Every number here comes from Zane's submitted code, replayed step by step and checked against what it actually returned.</p>
+              <p className="muted small">Each panel says whose code produced it. Zane's code is replayed step by step and checked against what it actually returned.</p>
+              <Legend />
             </div>
             <Rail r={r} events={events} />
             <WordsPanel events={events} />
             <HashView lookups={orderedLookups} stats={stats} />
             <Funnel inter={inter} events={events} r={r} rows={stats?.rows ?? 100000} />
             <WorthPanel r={r} />
+            <WhoRan calls={cur?.out.calls} />
             <Race initial={cur?.race ?? null} ready={ready} filters={raceFilters} />
           </>
         )}
@@ -211,6 +214,7 @@ function WorthPanel({ r }: { r: GradeOut["result"] }) {
       <div className="xr-head">
         <h3>What it's worth</h3>
         <p className="muted">Zane's <code>priceStats</code> sorts the {n} comparable prices once, then reads the median and percentiles by position. A percentile that falls between two prices is interpolated.</p>
+        <RanBy ran="priceStats · median · percentile (pricing.py)" drawn="App.tsx" />
       </div>
       <div className="prices">
         {prices.map((p, i) => {
@@ -224,10 +228,10 @@ function WorthPanel({ r }: { r: GradeOut["result"] }) {
         ))}
       </ul>
       <p className="muted small">
-        Then: fee from the {r.preset.label} schedule, profit = likely resale − fee − what you paid, margin = profit ÷ what you paid.
+        <span className="own-inline">Then the AI-built grader takes over:</span> fee from the {r.preset.label} schedule, profit = likely resale − fee − what you paid, margin = profit ÷ what you paid.
         Grades: A ≥ 40%, B ≥ 25%, C ≥ 10%, D ≥ 0%, F below 0. Confidence takes the weakest of comp count, price spread, how far the search widened, and title match.
       </p>
-      <ExplainBox ids={[]} />
+      <ExplainBox ids={["worth"]} />
     </div>
   );
 }

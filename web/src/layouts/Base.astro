@@ -1,6 +1,6 @@
 ---
 import "../styles/global.css";
-interface Props { title?: string; description?: string; active?: "grade" | "accuracy" | "data" }
+interface Props { title?: string; description?: string; active?: "grade" | "accuracy" | "data" | "built" }
 const {
   title = "Resale grader · X-ray",
   description = "Grade a secondhand listing A–F from 100,000 real Mercari listings, then flip on X-ray to watch the hash map and indexes find the answer.",
@@ -29,6 +29,7 @@ const {
         <a href="/" aria-current={active === "grade" ? "page" : undefined}>Grade</a>
         <a href="/accuracy" aria-current={active === "accuracy" ? "page" : undefined}>Accuracy</a>
         <a href="/data" aria-current={active === "data" ? "page" : undefined}>Data</a>
+        <a href="/built" aria-current={active === "built" ? "page" : undefined}>Who built what</a>
         <a href="https://github.com/QuasiBroom14489/ResaleClassifier" rel="noopener">The data structures ↗</a>
       </nav>
       <slot name="header-right" />
@@ -40,7 +41,7 @@ const {
       <p>
         Data structures (hash map, attribute index, price stats): hand-written by Zane Johnson for CSE 20312 at Notre Dame
         (<a href="https://github.com/QuasiBroom14489/ResaleClassifier" rel="noopener">source</a>).
-        Grader, app, and visualizations: built with AI assistance.
+        Grader, app, and visualizations: written by AI (Claude) at Zane's direction. <a href="/built">Who built what →</a>
       </p>
       <p class="faint">Prices come from the 2017–18 Mercari Kaggle release, and fee schedules are as of October 2026. These are estimates, not financial advice.</p>
     </footer>

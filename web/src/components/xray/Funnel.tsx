@@ -1,5 +1,6 @@
 import type { GradeResult, IntersectEv, TraceEvent } from "../../lib/types";
 import ExplainBox from "./Explain";
+import { RanBy } from "./Owner";
 
 const logw = (n: number, max: number) => (n <= 0 ? 0 : Math.max(2, (Math.log10(n + 1) / Math.log10(max + 1)) * 100));
 
@@ -13,10 +14,11 @@ export default function Funnel({ inter, events, r, rows }: { inter: IntersectEv 
       <div className="xr-head">
         <h3>Shelves and the word index</h3>
         <p className="muted">Each lookup returns a list of listing IDs. The lists get combined smallest first, so the grader never scans all {rows.toLocaleString()} listings.</p>
+        <RanBy ran="AttributeIndex.search (search.py)" drawn="Funnel.tsx · the word-index bars, the narrowing (Jaccard + heap) and shelf widening are the AI grader's" />
       </div>
       {inter && (
         <>
-          <p className="label">Filter lists (Zane's AttributeIndex.search), log scale</p>
+          <p className="label">Filter lists (Zane's AttributeIndex.search on brand + category; the grader then merges condition ±1), log scale</p>
           <div className="funnel">
             {inter.order.map((li, k) => {
               const l = inter.lists[li];

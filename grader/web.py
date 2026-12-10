@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 import time
 
 from resale_grader.search import searchLinear
@@ -33,10 +34,59 @@ def init(cols_json: str, opts_json: str = "{}") -> str:
     return json.dumps(st)
 
 
+_GEN_FLAGS = 0x20 | 0x80 | 0x100 | 0x200  # CO_GENERATOR, CO_COROUTINE, CO_ITERABLE_COROUTINE, CO_ASYNC_GENERATOR
+
+
+def owner_of(filename: str) -> str:
+    """Who wrote the code in this file: "zane" (his vendored submission), "ai" (this app), or "other"."""
+    f = filename.replace("\\", "/")
+    if "/resale_grader/" in f:  # check first: "resale_grader/" also contains "grader/"
+        return "zane"
+    if "/grader/" in f:
+        return "ai"
+    return "other"
+
+
+def count_calls(fn):
+    """Run fn() and count every Python function call by who wrote the function.
+
+    Uses sys.setprofile, so nothing in Zane's code is wrapped or patched. Builtins
+    (sorted, set.intersection_update, heapq in C) aren't Python calls and aren't counted.
+    A generator fires a "call" event every time it resumes, so each generator is counted once.
+    """
+    zane: dict[str, int] = {}
+    tally = {"zane": 0, "ai": 0, "other": 0}
+    gens: set = set()  # generator frames already counted (kept alive so ids can't be reused)
+
+    def hook(frame, event, arg):
+        if event != "call":
+            return
+        code = frame.f_code
+        if code.co_flags & _GEN_FLAGS:
+            if frame in gens:
+                return
+            gens.add(frame)
+        who = owner_of(code.co_filename)
+        tally[who] += 1
+        if who == "zane":
+            name = f"{code.co_filename.rsplit('/', 1)[-1]}:{getattr(code, 'co_qualname', code.co_name)}"
+            zane[name] = zane.get(name, 0) + 1
+
+    prev = sys.getprofile()
+    sys.setprofile(hook)
+    try:
+        res = fn()
+    finally:
+        sys.setprofile(prev)
+    return res, {"zane": tally["zane"], "ai": tally["ai"], "zane_by_fn": zane}
+
+
 def grade(query_json: str, trace: bool = True) -> str:
     q = Query(**json.loads(query_json))
     untraced = grade_listing(q, _M, OPTS)  # timings come from an untraced run
     out = {"result": untraced}
+    # A second untraced run, under a call counter: whose functions did this grade actually call?
+    _, out["calls"] = count_calls(lambda: grade_listing(q, _M, OPTS))
     if trace:
         tr = Tracer()
         grade_listing(q, _M, OPTS, tracer=tr)

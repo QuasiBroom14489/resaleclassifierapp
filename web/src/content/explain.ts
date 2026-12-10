@@ -1,7 +1,7 @@
-// Explanations shown in the X-ray. Zane's submission README is the source of truth.
+// Explanations shown in the X-ray. Zane's submission docs are the source of truth.
+// status "from-readme": quoted verbatim from his README / docs/analysis.md (read via git show, never edited).
 // status "draft-from-code": written by AI from what the vendored code does and from Zane's own
-// code comments, which it never extends into reasons he didn't give. Replace each draft with the
-// matching README section (status "from-readme"); the launch checklist lists any drafts left.
+// code comments, which it never extends into reasons he didn't give. The UI labels each one.
 
 export interface Explain {
   id: string;
@@ -17,99 +17,111 @@ export const EXPLAIN: Record<string, Explain> = {
     id: "djb2",
     title: "Hashing a key (djb2)",
     status: "draft-from-code",
-    source: "vendor/resale_grader/hashmap.py · HashMap.hash",
+    source: "AI summary of hashmap.py · HashMap.hash and its comments",
     body: [
       "The key is turned into a string with str(key), so the condition 3 and the brand \"nike\" go through the same function.",
       "h starts at 5381. For every character, h becomes h × 33 + the character's code, kept to 32 bits. The slot is h % capacity.",
-      "From the code comment: the result depends on character order, so \"abc\" and \"cba\" don't land in the same place.",
+      "From the code comment: djb2 accounts for the order of characters, so \"abc\" does not just hash to the same value as \"cba\". After % capacity two keys can still share a slot (at capacity 8, both land in slot 3), and linear probing handles that.",
     ],
     complexity: "O(length of the key)",
   },
   probing: {
     id: "probing",
     title: "Collisions: linear probing",
-    status: "draft-from-code",
-    source: "hashmap.py · put / get",
+    status: "from-readme",
+    source: "docs/analysis.md §2 (text), §5 (complexity) @ce48b60",
     body: [
-      "If the home slot holds a different key, the map checks the next slot, then the next, wrapping around at the end of the table.",
-      "A lookup stops at the matching key or at the first empty slot. Deleted keys leave a tombstone, so later lookups keep probing past them.",
-      "Runs of filled slots next to each other (clusters) make probe chains longer, which is what the window above shows.",
+      "When a key hashes to an occupied position, the map checks the following positions until it finds the key or an available slot, wrapping around the table as necessary.",
+      "Linear probing is simple and has good locality, but it can cause primary clustering. Groups of occupied slots can grow as new keys collide with them, increasing the number of probes required.",
     ],
-    complexity: "O(1) on average per lookup · O(n) worst case when keys pile into one cluster",
+    complexity: "Hash map lookup / deletion: Expected O(1), worst O(u) · Probing depends on collisions",
   },
   resize: {
     id: "resize",
-    title: "Load factor and resizing",
-    status: "draft-from-code",
-    source: "hashmap.py · put / resize",
+    title: "Load factor, resizing and tombstones",
+    status: "from-readme",
+    source: "docs/analysis.md §2 (text), §5 (complexity) @ce48b60",
     body: [
-      "Before inserting, the map checks (size + 1) / capacity. If it would pass 0.7, capacity doubles and every key is re-inserted into the new table.",
-      "The gauge shows live keys / capacity, counted directly from the slot array.",
+      "Resizing the table as it fills helps keep probing costs manageable. The design uses a target load factor of 0.7 and doubles the capacity when resizing.",
+      "Deletion uses tombstones rather than simply marking a slot empty. Clearing a slot would break a probe chain and could cause a lookup to stop before reaching a key that was inserted after a collision. A tombstone preserves the chain while allowing the position to be reused later.",
     ],
-    complexity: "Resize O(n), amortized O(1) per insert because capacity doubles",
+    complexity: "Hash map insertion: Expected amortized O(1) · Hash map resize: Expected O(u), Reinsert live entries",
   },
   prefixes: {
     id: "prefixes",
     title: "Category shelves: every prefix is a key",
-    status: "draft-from-code",
-    source: "search.py · AttributeIndex.build",
+    status: "from-readme",
+    source: "docs/analysis.md §3 (text), §5 (complexity) @ce48b60",
     body: [
-      "A listing in Men/Shoes/Athletic is stored under \"men\", \"men/shoes\", and \"men/shoes/athletic\", so searching any level is a single lookup.",
-      "Brand and condition get their own maps: value → list of listing IDs. Keys are stripped and lowercased.",
+      "Each attribute map associates a normalized attribute value with a list of listing IDs. For example, the brand map might store nike -> [0, 4, 12].",
+      "The category index stores every prefix of a category path. A listing in Men/Shoes/Sneakers is indexed under men, men/shoes, and men/shoes/sneakers. This allows a search at a broader category level without scanning all category strings. The tradeoff is extra storage for the additional posting lists.",
     ],
-    complexity: "Build O(N × category depth) · one hash lookup per filter",
+    complexity: "Build attribute maps: Expected O(Nd) · Store brand, condition, and category prefixes",
   },
   intersect: {
     id: "intersect",
     title: "Combining filters: smallest list first",
-    status: "draft-from-code",
-    source: "search.py · AttributeIndex.search",
+    status: "from-readme",
+    source: "docs/analysis.md §3 (text), §5 (complexity) @ce48b60",
     body: [
-      "Each filter returns a list of listing IDs. The lists are sorted by length, the shortest becomes a set, and each longer list is intersected into it.",
-      "From the code comment: the intersection can never be larger than the smallest list, so starting there keeps the working set small.",
-      "Each later list is still read once while intersecting, so the work grows with the total length of the lists. The bars show both numbers.",
+      "For a query with multiple filters, the search retrieves the relevant ID lists and sorts them by length. It converts the smallest list into a set, intersects it with the remaining lists, and returns sorted matching IDs.",
+      "Starting with the smallest list limits the size of the intermediate result. It does not eliminate the cost of examining the other candidate lists, which are passed to intersection_update as iterables.",
     ],
-    complexity: "O(total length of the filter lists) · result ≤ smallest list",
+    complexity: "Indexed query: Expected O(S + k log k), plus O(log N) when using a price filter · Retrieve postings, intersect, sort final IDs",
   },
   bisect: {
     id: "bisect",
     title: "Price ranges: binary search",
-    status: "draft-from-code",
-    source: "search.py · by_price + bisect",
+    status: "from-readme",
+    source: "docs/analysis.md §4 (text), §5 (complexity) @ce48b60",
     body: [
-      "All (price, id) pairs are kept in one sorted list. bisect_left and bisect_right find where a price range starts and ends.",
+      "During index construction, the program creates a sorted list of (price, listingID) tuples. bisect_left and bisect_right locate the boundaries of an inclusive price range. Finding these boundaries takes O(log N), while retrieving the r IDs inside the range takes O(r).",
     ],
-    complexity: "O(log N) to find the range + O(k) to collect its k listings",
+    complexity: "Price range retrieval: O(log N + r) · Binary search plus materializing matching IDs",
   },
   linear: {
     id: "linear",
     title: "The baseline: a linear scan",
-    status: "draft-from-code",
-    source: "search.py · searchLinear",
+    status: "from-readme",
+    source: "docs/analysis.md §5, §8 @ce48b60",
     body: [
-      "searchLinear checks every listing against every filter. It returns exactly the same IDs as the indexed search, which the race below verifies on every run.",
+      "The linear baseline uses iterrows(), which has substantial Python overhead. Optimized vectorized pandas filtering was not benchmarked.",
+      "The indexed search is not an O(1) algorithm just because it uses hash maps. Broad filters may retrieve a large fraction of the dataset, and sorting the final results adds work. In contrast, a selective brand query can avoid examining most listings.",
     ],
-    complexity: "O(N) per query",
+    complexity: "Linear search: O(N) · Examines each listing once; IDs are already in ascending order in the prepared datasets",
   },
   dict: {
     id: "dict",
     title: "Custom HashMap vs Python's dict",
-    status: "draft-from-code",
-    source: "benchmarks/bench_search.py (re-run here)",
+    status: "from-readme",
+    source: "docs/analysis.md §2, §9 @ce48b60",
     body: [
-      "Swapping the custom HashMap for dict (AttributeIndex(mapUsed=dict)) gives identical results, so the two can be timed head to head.",
+      "CPython's dict is implemented in optimized C and uses an open-addressed table with a perturbation-based probe sequence rather than simple linear probing. It has similar expected asymptotic operation costs, but different constant factors, memory layout, and collision behavior.",
+      "The main benefit came from the attribute index rather than replacing Python's dictionary.",
     ],
+  },
+  worth: {
+    id: "worth",
+    title: "Median and percentiles",
+    status: "from-readme",
+    source: "docs/analysis.md §4 (text), §5 (complexity) @ce48b60",
+    body: [
+      "The pricing functions calculate the median and percentiles using sorted prices and linear interpolation. For a percentile p between 0 and 1, the position is p * (k - 1), where k is the number of prices. The fractional part of that position determines the weight between neighboring values.",
+      "priceStats() sorts the price list once and passes the presorted list to its helper functions. Minimum and maximum can be read directly from the first and last elements.",
+    ],
+    complexity: "Complete price statistics: O(k log k) worst case · Sort once, then compute statistics",
   },
 };
 
-export const COMPLEXITY: { op: string; cost: string; note: string }[] = [
-  { op: "HashMap get / put", cost: "O(1) average · O(n) worst", note: "worst case: every key collides" },
-  { op: "Resize (double + rehash)", cost: "O(n) · O(1) amortized", note: "triggered past load 0.7" },
-  { op: "Build attribute index", cost: "O(N × category depth)", note: "one pass over the listings" },
-  { op: "Filter lookup", cost: "O(1) average", note: "one hash per filter value" },
-  { op: "Intersect filters", cost: "O(Σ list lengths)", note: "result ≤ smallest list" },
-  { op: "Price range (bisect)", cost: "O(log N + k)", note: "k = listings in range" },
-  { op: "Linear scan", cost: "O(N)", note: "the baseline" },
-  { op: "Top-k by similarity (heap)", cost: "O(M log k)", note: "vs O(M log M) to sort" },
-  { op: "Median / percentiles", cost: "O(c log c)", note: "sort c comp prices" },
+// who: "zane" rows quote his docs/analysis.md §5 table; "ai" rows are the grader built on top.
+export const COMPLEXITY: { op: string; cost: string; note: string; who: "zane" | "ai" }[] = [
+  { op: "Hash map lookup / deletion", cost: "Expected O(1), worst O(u)", note: "Probing depends on collisions", who: "zane" },
+  { op: "Hash map insertion", cost: "Expected amortized O(1)", note: "Occasional resize and reinsertion", who: "zane" },
+  { op: "Hash map resize", cost: "Expected O(u)", note: "Reinsert live entries", who: "zane" },
+  { op: "Build attribute maps", cost: "Expected O(Nd)", note: "Store brand, condition, and category prefixes", who: "zane" },
+  { op: "Indexed query", cost: "Expected O(S + k log k), plus O(log N) when using a price filter", note: "Retrieve postings, intersect, sort final IDs", who: "zane" },
+  { op: "Price range retrieval", cost: "O(log N + r)", note: "Binary search plus materializing matching IDs", who: "zane" },
+  { op: "Linear search", cost: "O(N)", note: "Examines each listing once; IDs are already in ascending order in the prepared datasets", who: "zane" },
+  { op: "Complete price statistics", cost: "O(k log k) worst case", note: "Sort once, then compute statistics", who: "zane" },
+  { op: "Top-k by similarity (heap)", cost: "O(M log k)", note: "AI-built grader: vs O(M log M) to sort", who: "ai" },
 ];
