@@ -1,4 +1,5 @@
 import { fnName, useProvenance, type CallCounts, type Who, type ZaneFn } from "../../lib/provenance";
+import { url } from "../../lib/base";
 
 const LABEL: Record<Who, string> = { zane: "Zane's code", ai: "Built with AI", mixed: "AI on Zane's HashMap" };
 
@@ -22,7 +23,7 @@ export function Legend() {
     <p className="legend small" aria-label="Who built what">
       <span><OwnerTag who="zane" /> <span className="muted">hand-written for CSE 20312, run unmodified</span></span>
       <span><OwnerTag who="ai" /> <span className="muted">the grader, this site, and every visualization</span></span>
-      <a href="/built">Who built what →</a>
+      <a href={url("/built")}>Who built what →</a>
     </p>
   );
 }

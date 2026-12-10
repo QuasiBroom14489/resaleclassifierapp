@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import { url, home } from "../lib/base";
 interface Props { title?: string; description?: string; active?: "grade" | "accuracy" | "data" | "built" }
 const {
   title = "Resale grader · X-ray",
@@ -17,19 +18,19 @@ const {
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL("/og.png", Astro.site ?? "https://resale.zanenaz.com").href} />
+    <meta property="og:image" content={new URL(url("/og.png"), Astro.site ?? "https://zanenaz.com").href} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0e1116" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href={url("/favicon.svg")} type="image/svg+xml" />
   </head>
   <body>
     <header class="top">
-      <a class="brand" href="/" aria-label="Resale grader home"><span class="slash">resale</span>/grader</a>
+      <a class="brand" href={home()} aria-label="Resale grader home"><span class="slash">resale</span>/grader</a>
       <nav aria-label="Main">
-        <a href="/" aria-current={active === "grade" ? "page" : undefined}>Grade</a>
-        <a href="/accuracy" aria-current={active === "accuracy" ? "page" : undefined}>Accuracy</a>
-        <a href="/data" aria-current={active === "data" ? "page" : undefined}>Data</a>
-        <a href="/built" aria-current={active === "built" ? "page" : undefined}>Who built what</a>
+        <a href={home()} aria-current={active === "grade" ? "page" : undefined}>Grade</a>
+        <a href={url("/accuracy")} aria-current={active === "accuracy" ? "page" : undefined}>Accuracy</a>
+        <a href={url("/data")} aria-current={active === "data" ? "page" : undefined}>Data</a>
+        <a href={url("/built")} aria-current={active === "built" ? "page" : undefined}>Who built what</a>
         <a href="https://github.com/QuasiBroom14489/ResaleClassifier" rel="noopener">The data structures ↗</a>
       </nav>
       <slot name="header-right" />
@@ -41,7 +42,7 @@ const {
       <p>
         Data structures (hash map, attribute index, price stats): hand-written by Zane Johnson for CSE 20312 at Notre Dame
         (<a href="https://github.com/QuasiBroom14489/ResaleClassifier" rel="noopener">source</a>).
-        Grader, app, and visualizations: written by AI (Claude) at Zane's direction. <a href="/built">Who built what →</a>
+        Grader, app, and visualizations: written by AI (Claude) at Zane's direction. <a href={url("/built")}>Who built what →</a>
       </p>
       <p class="faint">Prices come from the 2017–18 Mercari Kaggle release, and fee schedules are as of October 2026. These are estimates, not financial advice.</p>
     </footer>

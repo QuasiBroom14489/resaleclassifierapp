@@ -1,6 +1,7 @@
 // Who built what. The numbers come from tools/export_provenance.py (measured, not hand-written);
 // the stage owners below are the one hand-kept map, and each names the file that does the work.
 import { useEffect, useState } from "react";
+import { url } from "./base";
 
 export type Who = "zane" | "ai" | "mixed";
 
@@ -31,7 +32,7 @@ export const STAGE_OWNER: Record<string, { who: Who; what: string }> = {
 
 let cache: Promise<Provenance | null> | null = null;
 export function loadProvenance(): Promise<Provenance | null> {
-  cache ??= fetch("/data/provenance.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  cache ??= fetch(url("/data/provenance.json")).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   return cache;
 }
 

@@ -1,4 +1,5 @@
 import type { GradeOut, LookupEv, MarketStats, Query, RaceOut } from "../lib/types";
+import { url } from "../lib/base";
 
 export type EngineStatus =
   | { state: "idle" | "loading-python" | "loading-code" | "loading-data" | "building-index" }
@@ -17,7 +18,7 @@ class Engine {
   start() {
     if (this.worker || typeof window === "undefined") return;
     try {
-      this.worker = new Worker("/engine/worker.mjs", { type: "module" });
+      this.worker = new Worker(url("/engine/worker.mjs"), { type: "module" });
     } catch (e: any) {
       this.set({ state: "error", error: String(e?.message || e) });
       return;

@@ -12,6 +12,7 @@ import Race from "./xray/Race";
 import Rail, { WordsPanel } from "./xray/Rail";
 import ExplainBox from "./xray/Explain";
 import { Legend, RanBy, WhoRan } from "./xray/Owner";
+import { url } from "../lib/base";
 
 interface Report {
   test_n: number; index_rows: number;
@@ -41,15 +42,15 @@ export default function App() {
   const xrRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    fetch("/data/catalog.json").then((r) => r.json()).then(setCatalog);
-    fetch("/data/examples.json").then((r) => r.json()).then((d) => {
+    fetch(url("/data/catalog.json")).then((r) => r.json()).then(setCatalog);
+    fetch(url("/data/examples.json")).then((r) => r.json()).then((d) => {
       setExamples(d.examples);
       setBaseStats(d.stats);
       const ex = d.examples[0];
       setCur({ out: ex.out, race: ex.race, exampleId: ex.id, live: false });
       setAsk(cents(ex.query.ask));
     });
-    fetch("/data/report.json").then((r) => (r.ok ? r.json() : null)).then(setReport).catch(() => null);
+    fetch(url("/data/report.json")).then((r) => (r.ok ? r.json() : null)).then(setReport).catch(() => null);
     const unsub = engine.subscribe(setStatus);
     const start = () => engine.start();
     const w = window as any;
@@ -143,9 +144,9 @@ export default function App() {
         <span><b>{r ? `${r.ms.toFixed(1)} ms` : "n/a"}</b> to grade</span>
         <span><b>{cur?.race ? `${Math.round(cur.race.linear_ms / Math.max(cur.race.indexed_ms, 0.001)).toLocaleString()}×` : "n/a"}</b> faster than a linear scan</span>
         {g && base ? (
-          <span><b>{(g.median_ape * 100).toFixed(0)}%</b> median error vs <b>{(base.median_ape * 100).toFixed(0)}%</b> for a category median · <a href="/accuracy">backtest</a></span>
+          <span><b>{(g.median_ape * 100).toFixed(0)}%</b> median error vs <b>{(base.median_ape * 100).toFixed(0)}%</b> for a category median · <a href={url("/accuracy")}>backtest</a></span>
         ) : (
-          <span><a href="/accuracy">How accurate is it?</a></span>
+          <span><a href={url("/accuracy")}>How accurate is it?</a></span>
         )}
       </div>
 

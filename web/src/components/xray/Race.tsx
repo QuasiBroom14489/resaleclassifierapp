@@ -4,6 +4,7 @@ import { engine } from "../../engine/client";
 import { COMPLEXITY } from "../../content/explain";
 import ExplainBox from "./Explain";
 import { OwnerTag, RanBy } from "./Owner";
+import { url } from "../../lib/base";
 
 interface Bench {
   generated: string;
@@ -22,7 +23,7 @@ export default function Race({ initial, ready, filters }: { initial: RaceOut | n
   const [bench, setBench] = useState<Bench | null>(null);
   useEffect(() => setRace(initial), [initial]);
   useEffect(() => {
-    fetch("/data/bench.json").then((r) => (r.ok ? r.json() : null)).then(setBench).catch(() => setBench(null));
+    fetch(url("/data/bench.json")).then((r) => (r.ok ? r.json() : null)).then(setBench).catch(() => setBench(null));
   }, []);
 
   const run = async () => {
