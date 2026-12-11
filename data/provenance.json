@@ -1,0 +1,483 @@
+{
+ "submission": {
+  "repo": "https://github.com/QuasiBroom14489/ResaleClassifier",
+  "docs_sha": "ce48b60",
+  "ai_note": "I used AI during development for explanation and documentation.",
+  "ai_note_source": "README.md, last line"
+ },
+ "files": [
+  {
+   "owner": "zane",
+   "group": "vendor/resale_grader/",
+   "label": "His data structures (hash map, attribute index, price stats)",
+   "files": 4,
+   "lines": 288,
+   "paths": [
+    "vendor/resale_grader/__init__.py",
+    "vendor/resale_grader/hashmap.py",
+    "vendor/resale_grader/pricing.py",
+    "vendor/resale_grader/search.py"
+   ]
+  },
+  {
+   "owner": "zane",
+   "group": "vendor/tests/",
+   "label": "His unit tests",
+   "files": 3,
+   "lines": 284,
+   "paths": [
+    "vendor/tests/test_hahshmap.py",
+    "vendor/tests/test_pricing.py",
+    "vendor/tests/test_search.py"
+   ]
+  },
+  {
+   "owner": "ai",
+   "group": "grader/",
+   "label": "Grader: words, word index, similarity, fallback ladder, fees, grades, confidence, tracing",
+   "files": 11,
+   "lines": 846,
+   "paths": [
+    "grader/__init__.py",
+    "grader/cli.py",
+    "grader/confidence.py",
+    "grader/data.py",
+    "grader/economics.py",
+    "grader/fees.py",
+    "grader/market.py",
+    "grader/pipeline.py",
+    "grader/tokenize.py",
+    "grader/trace.py",
+    "grader/web.py"
+   ]
+  },
+  {
+   "owner": "ai",
+   "group": "eval/",
+   "label": "Backtest harness",
+   "files": 2,
+   "lines": 221,
+   "paths": [
+    "eval/__init__.py",
+    "eval/backtest.py"
+   ]
+  },
+  {
+   "owner": "ai",
+   "group": "tests/",
+   "label": "Grader tests",
+   "files": 2,
+   "lines": 137,
+   "paths": [
+    "tests/__init__.py",
+    "tests/test_grader.py"
+   ]
+  },
+  {
+   "owner": "ai",
+   "group": "tools/",
+   "label": "Build tools: vendoring + hash lock, exports, benchmarks",
+   "files": 7,
+   "lines": 398,
+   "paths": [
+    "tools/check_vendor.py",
+    "tools/econ_golden.py",
+    "tools/export_bench.py",
+    "tools/export_provenance.py",
+    "tools/export_traces.py",
+    "tools/export_web.py",
+    "tools/vendor_submission.py"
+   ]
+  },
+  {
+   "owner": "ai",
+   "group": "web/",
+   "label": "Website, X-ray visualizations, in-browser engine",
+   "files": 29,
+   "lines": 2271,
+   "paths": [
+    "web/astro.config.mjs",
+    "web/public/engine/worker.mjs",
+    "web/scripts/copy-pyodide.mjs",
+    "web/scripts/econ.test.mjs",
+    "web/scripts/spike.mjs",
+    "web/src/components/App.tsx",
+    "web/src/components/Comps.tsx",
+    "web/src/components/GradeCard.tsx",
+    "web/src/components/ListingForm.tsx",
+    "web/src/components/WhatIf.tsx",
+    "web/src/components/xray/Explain.tsx",
+    "web/src/components/xray/Funnel.tsx",
+    "web/src/components/xray/HashView.tsx",
+    "web/src/components/xray/Owner.tsx",
+    "web/src/components/xray/Race.tsx",
+    "web/src/components/xray/Rail.tsx",
+    "web/src/content/explain.ts",
+    "web/src/engine/client.ts",
+    "web/src/layouts/Base.astro",
+    "web/src/lib/econ.ts",
+    "web/src/lib/provenance.ts",
+    "web/src/lib/report.ts",
+    "web/src/lib/types.ts",
+    "web/src/pages/accuracy.astro",
+    "web/src/pages/built.astro",
+    "web/src/pages/data.astro",
+    "web/src/pages/index.astro",
+    "web/src/styles/app.css",
+    "web/src/styles/global.css"
+   ]
+  }
+ ],
+ "functions": [
+  {
+   "file": "hashmap.py",
+   "qualname": "HashMap.__contains__",
+   "key": "hashmap.py:HashMap.__contains__",
+   "start": 2,
+   "end": 4,
+   "source": "    # want to make iterable for search\n    def __contains__(self, item):\n        return self.get(item) is not None",
+   "called": true
+  },
+  {
+   "file": "hashmap.py",
+   "qualname": "HashMap.__init__",
+   "key": "hashmap.py:HashMap.__init__",
+   "start": 9,
+   "end": 13,
+   "source": "    def __init__(self, capacity=8):\n        self.capacity = capacity\n        self.size = 0\n        self.keys = [None] * capacity\n        self.values = [None] * capacity",
+   "called": true
+  },
+  {
+   "file": "hashmap.py",
+   "qualname": "HashMap.hash",
+   "key": "hashmap.py:HashMap.hash",
+   "start": 19,
+   "end": 25,
+   "source": "    def hash(self, key):\n        h = 5381\n        # condition stored as ints which messes with ahsh function. convert to string first\n        key = str(key)\n        for char in key:\n            h = (h * 33 + ord(char)) & 0xFFFFFFFF\n        return h % self.capacity",
+   "called": true
+  },
+  {
+   "file": "hashmap.py",
+   "qualname": "HashMap.put",
+   "key": "hashmap.py:HashMap.put",
+   "start": 29,
+   "end": 59,
+   "source": "    def put(self, key, value):\n\n        if (self.size + 1) / self.capacity > 0.7:\n            self.resize()\n\n        index = self.hash(key)\n\n        # make put handle tombstones.\n        # reuse deleted indicies\n        firstTombstone = None\n\n        while self.keys[index] is not None:\n            # Check at every index, so it must be inside loop. Do not automatically stop when found because the key could\n            # still exist further down in code\n            if self.keys[index] is self.TOMBSTONE:\n                if firstTombstone is None:\n                    firstTombstone = index\n\n            # account for wrap around and duplicate keys\n            if self.keys[index] == key:\n                self.values[index] = value\n                return\n\n            index = (index + 1) % self.capacity\n\n        if firstTombstone is not None:\n            index = firstTombstone\n\n        self.keys[index] = key\n        self.values[index] = value\n        self.size += 1",
+   "called": true
+  },
+  {
+   "file": "hashmap.py",
+   "qualname": "HashMap.__setitem__",
+   "key": "hashmap.py:HashMap.__setitem__",
+   "start": 61,
+   "end": 64,
+   "source": "    # add __setitem__ magic method so that index works with hashMap and\n    # helps with testing\n    def __setitem__(self, key, value):\n        self.put(key, value)",
+   "called": true
+  },
+  {
+   "file": "hashmap.py",
+   "qualname": "HashMap.get",
+   "key": "hashmap.py:HashMap.get",
+   "start": 66,
+   "end": 83,
+   "source": "    # default=None to allow for a parameter for custom\n    # return val by default it is none thus default=None\n    def get(self, key, default=None):\n        # find start\n        index = self.hash(key)\n        startIndex = index\n\n        # search\n        while self.keys[index] is not None:\n            if self.keys[index] == key:\n                return self.values[index]\n\n            index = (index + 1) % self.capacity\n            # prevent infinite loop\n            if index == startIndex:\n                return default\n\n        return default",
+   "called": true
+  },
+  {
+   "file": "hashmap.py",
+   "qualname": "HashMap.loadFactor",
+   "key": "hashmap.py:HashMap.loadFactor",
+   "start": 85,
+   "end": 86,
+   "source": "    def loadFactor(self) -> float:\n        return (self.size + 1) / self.capacity",
+   "called": false
+  },
+  {
+   "file": "hashmap.py",
+   "qualname": "HashMap.resize",
+   "key": "hashmap.py:HashMap.resize",
+   "start": 93,
+   "end": 104,
+   "source": "    def resize(self):\n        oldKeys = self.keys\n        oldValues = self.values\n\n        self.capacity *= 2\n        self.keys = [None] * self.capacity\n        self.values = [None] * self.capacity\n        self.size = 0\n\n        for i in range(len(oldKeys)):\n            if oldKeys[i] is not None:\n                self.put(oldKeys[i], oldValues[i])",
+   "called": true
+  },
+  {
+   "file": "hashmap.py",
+   "qualname": "HashMap.delete",
+   "key": "hashmap.py:HashMap.delete",
+   "start": 106,
+   "end": 120,
+   "source": "    def delete(self, key):\n        index = self.hash(key)\n        startIndex = index\n\n        while self.keys[index] is not None:\n            if self.keys[index] == key:\n                self.keys[index] = self.TOMBSTONE\n                self.values[index] = None\n                self.size -= 1\n                return\n\n            index = (index + 1) % self.capacity\n\n            if index == startIndex:\n                return",
+   "called": false
+  },
+  {
+   "file": "search.py",
+   "qualname": "AttributeIndex.__init__",
+   "key": "search.py:AttributeIndex.__init__",
+   "start": 9,
+   "end": 14,
+   "source": "    def __init__(self, mapUsed=HashMap):\n        self.by_brand = mapUsed()\n        self.by_category = mapUsed()\n        self.by_condition = mapUsed()\n        self.by_price = []\n        self.listings = None",
+   "called": true
+  },
+  {
+   "file": "search.py",
+   "qualname": "AttributeIndex.build",
+   "key": "search.py:AttributeIndex.build",
+   "start": 16,
+   "end": 61,
+   "source": "    def build(self, listings):\n        self.listings = listings\n        # iterrows allows loop through data frame 1 row at a time\n        for index, row in listings.iterrows():\n            # strip and to lower so that brand names that have trailing spaces or different capitalization are still same\n            brand = row[\"brand_name\"].strip().lower()\n\n            if brand:\n                if brand in self.by_brand:\n                    self.by_brand.get(brand).append(index)\n                else:\n                    self.by_brand[brand] = [index]\n\n            category = row[\"category_name\"].strip().lower()\n            # the mercari dataset that I am use=ing handles categories with multiple levels Ex: mens/shoes/boots\n            # these listing should be stored in: \"mens\", \"mens/shoes\", and \"mens/shoes/boots\"\n            parts = category.split(\"/\")\n            prefixes = []\n\n            i = 0\n            prefix = parts[i]\n            while i < len(parts):\n                prefixes.append(prefix)\n                i += 1\n\n                if i < len(parts):\n                    prefix = prefix + \"/\" + parts[i]\n\n            # same as by brand check if exists if not add if it does just add the index to the list of vals\n            for prefix in prefixes:\n                if prefix in self.by_category:\n                    self.by_category.get(prefix).append(index)\n                else:\n                    self.by_category[prefix] = [index]\n\n            condition = row[\"item_condition_id\"]\n\n            if condition in self.by_condition:\n                self.by_condition.get(condition).append(index)\n            else:\n                self.by_condition[condition] = [index]\n\n            price = row[\"price\"]\n            self.by_price.append((price, index))\n\n        self.by_price.sort()",
+   "called": true
+  },
+  {
+   "file": "search.py",
+   "qualname": "AttributeIndex.search",
+   "key": "search.py:AttributeIndex.search",
+   "start": 63,
+   "end": 118,
+   "source": "    def search(\n        self, brand=None, category=None, condition=None, minPrice=None, maxPrice=None\n    ):\n        matches = []\n\n        # check if attribute is none, if not add all of the ids to matches\n\n        if brand is not None:\n            brand = brand.strip().lower()\n            ids = self.by_brand.get(brand, [])\n            matches.append(ids)\n\n        if category is not None:\n            category = category.strip().lower()\n            ids = self.by_category.get(category, [])\n            matches.append(ids)\n\n        if condition is not None:\n            ids = self.by_condition.get(condition, [])\n            matches.append(ids)\n\n        # Add Binary search for min and max price\n        # can use python bisect functions\n\n        if minPrice is not None or maxPrice is not None:\n            if minPrice is not None:\n                left = bisect_left(self.by_price, (minPrice, -1))\n            else:\n                left = 0\n\n            if maxPrice is not None:\n                right = bisect_right(self.by_price, (maxPrice, float(\"inf\")))\n            else:\n                right = len(self.by_price)\n\n            priceIds = [listingID for price, listingID in self.by_price[left:right]]\n\n            matches.append(priceIds)\n\n        # we now have matces wich contains at most four lists of id \"matches\" for each respective attribute\n        # We sort matches by length because starting with the smallest list makes handling set intersection more efficient\n        # ex: len(matches[condition]) = 50,000. len(matches[brand]) = 2000 len(matches[category]) = 300\n        # there can at most be 300 elements in the intersection so start with category attribute\n        if not matches:\n            raise ValueError(\"At least one search filter is required\")\n\n        matches.sort(key=len)\n        result = set(matches[0])\n\n        # intersection_update modifies set to only keep elements shared with other set\n        # index 0 already processed so start at 1\n\n        for l in matches[1:]:\n            result.intersection_update(l)\n\n        return sorted(result)",
+   "called": true
+  },
+  {
+   "file": "search.py",
+   "qualname": "AttributeIndex.searchStats",
+   "key": "search.py:AttributeIndex.searchStats",
+   "start": 120,
+   "end": 133,
+   "source": "    def searchStats(\n        self, brand=None, category=None, condition=None, minPrice=None, maxPrice=None\n    ):\n        # self.listings already initialized none in init\n        if self.listings is None:\n            raise ValueError(\"Index not build\")\n\n        results = self.search(brand, category, condition, minPrice, maxPrice)\n        prices = []\n\n        for listingID in results:\n            prices.append(self.listings.iloc[listingID][\"price\"])\n\n        return priceStats(prices)",
+   "called": false
+  },
+  {
+   "file": "search.py",
+   "qualname": "searchLinear",
+   "key": "search.py:searchLinear",
+   "start": 136,
+   "end": 183,
+   "source": "# search until found all the way through list  O(n)\ndef searchLinear(\n    listings, brand=None, category=None, condition=None, minPrice=None, maxPrice=None\n):\n\n    filters = [brand, category, condition, minPrice, maxPrice]\n\n    if all(f is None for f in filters):\n        raise ValueError(\"At least one search filter required\")\n\n    results = []\n\n    if category is not None:\n        category = category.strip().lower()\n\n    if brand is not None:\n        brand = brand.strip().lower()\n\n    for listingID, row in listings.iterrows():\n        if brand is not None:\n            rowBrand = row[\"brand_name\"].strip().lower()\n\n            if not rowBrand or rowBrand != brand:\n                continue\n\n        if condition is not None:\n            if row[\"item_condition_id\"] != condition:\n                continue\n\n        if category is not None:\n            rowCategory = row[\"category_name\"].strip().lower()\n            searchCategory = category\n            if not (\n                rowCategory == searchCategory\n                or rowCategory.startswith(searchCategory + \"/\")\n            ):\n                continue\n\n        price = row[\"price\"]\n\n        if minPrice is not None and price < minPrice:\n            continue\n        if maxPrice is not None and price > maxPrice:\n            continue\n\n        results.append(listingID)\n\n    return results",
+   "called": true
+  },
+  {
+   "file": "pricing.py",
+   "qualname": "median",
+   "key": "pricing.py:median",
+   "start": 1,
+   "end": 15,
+   "source": "# Calculate median - check list not empty, create sorted copy, get len, return // 2 (integer division). Worst case nlogn because sorted function\ndef median(prices, presorted=False):\n    if not prices:\n        return None\n\n    if not presorted:\n        prices = sorted(prices)\n\n    n = len(prices)\n    mid = n // 2\n\n    if n % 2 == 0:\n        return (prices[mid - 1] + prices[mid]) / 2\n\n    return prices[mid]",
+   "called": true
+  },
+  {
+   "file": "pricing.py",
+   "qualname": "percentile",
+   "key": "pricing.py:percentile",
+   "start": 18,
+   "end": 39,
+   "source": "# percentile calculation we want to calculate p percentile of list of prices. Result = Lower + weight(Upper-Lower)\ndef percentile(prices, p, presorted=False):\n    if not 0 <= p <= 1:\n        raise ValueError(\"P must be between 0 and 1\")\n\n    if not prices:\n        return None\n\n    if not presorted:\n        prices = sorted(prices)\n\n    n = len(prices)\n    position = p * (n - 1)\n\n    lower = int(position)\n    # if lower != n-1:\n    #     upper = lower + 1\n    upper = min(lower + 1, n - 1)\n\n    weight = position - lower\n\n    return prices[lower] + weight * (prices[upper] - prices[lower])",
+   "called": true
+  },
+  {
+   "file": "pricing.py",
+   "qualname": "priceStats",
+   "key": "pricing.py:priceStats",
+   "start": 42,
+   "end": 65,
+   "source": "# I can sort in this method to reduce time sorting seperatley for min max and median is slow\ndef priceStats(prices):\n\n    if not prices:\n        return {\n            \"Count\": 0,\n            \"Median\": None,\n            \"25th Percentile\": None,\n            \"75th Percentile\": None,\n            \"Minimum\": None,\n            \"Maximum\": None,\n        }\n\n    prices = sorted(prices)\n\n    stats = {\n        \"Count\": len(prices),\n        \"Median\": median(prices, presorted=True),\n        \"25th Percentile\": percentile(prices, 0.25, presorted=True),\n        \"75th Percentile\": percentile(prices, 0.75, presorted=True),\n        \"Minimum\": prices[0],\n        \"Maximum\": prices[-1],\n    }\n    return stats",
+   "called": true
+  }
+ ],
+ "build_calls": {
+  "zane": 4376114,
+  "ai": 100018,
+  "zane_by_fn": {
+   "search.py:AttributeIndex.__init__": 1,
+   "hashmap.py:HashMap.__init__": 4,
+   "search.py:AttributeIndex.build": 1,
+   "hashmap.py:HashMap.__contains__": 849486,
+   "hashmap.py:HashMap.get": 1670612,
+   "hashmap.py:HashMap.hash": 1749116,
+   "hashmap.py:HashMap.__setitem__": 28360,
+   "hashmap.py:HashMap.put": 78504,
+   "hashmap.py:HashMap.resize": 30
+  }
+ },
+ "build_split": {
+  "attribute_index": 2297384,
+  "keyword_index": 2078730
+ },
+ "example_calls": {
+  "funko": {
+   "grade": {
+    "zane": 29,
+    "ai": 363,
+    "zane_by_fn": {
+     "hashmap.py:HashMap.get": 11,
+     "hashmap.py:HashMap.hash": 11,
+     "hashmap.py:HashMap.__contains__": 1,
+     "search.py:AttributeIndex.search": 2,
+     "pricing.py:priceStats": 1,
+     "pricing.py:median": 1,
+     "pricing.py:percentile": 2
+    }
+   },
+   "race": {
+    "zane": 15,
+    "ai": 11,
+    "zane_by_fn": {
+     "search.py:AttributeIndex.search": 1,
+     "hashmap.py:HashMap.get": 6,
+     "hashmap.py:HashMap.hash": 6,
+     "search.py:searchLinear": 1,
+     "search.py:searchLinear.<locals>.<genexpr>": 1
+    }
+   }
+  },
+  "katespade": {
+   "grade": {
+    "zane": 34,
+    "ai": 166,
+    "zane_by_fn": {
+     "hashmap.py:HashMap.get": 13,
+     "hashmap.py:HashMap.hash": 13,
+     "hashmap.py:HashMap.__contains__": 1,
+     "search.py:AttributeIndex.search": 3,
+     "pricing.py:priceStats": 1,
+     "pricing.py:median": 1,
+     "pricing.py:percentile": 2
+    }
+   },
+   "race": {
+    "zane": 15,
+    "ai": 11,
+    "zane_by_fn": {
+     "search.py:AttributeIndex.search": 1,
+     "hashmap.py:HashMap.get": 6,
+     "hashmap.py:HashMap.hash": 6,
+     "search.py:searchLinear": 1,
+     "search.py:searchLinear.<locals>.<genexpr>": 1
+    }
+   }
+  },
+  "pink": {
+   "grade": {
+    "zane": 74,
+    "ai": 292,
+    "zane_by_fn": {
+     "hashmap.py:HashMap.get": 30,
+     "hashmap.py:HashMap.hash": 30,
+     "hashmap.py:HashMap.__contains__": 1,
+     "search.py:AttributeIndex.search": 9,
+     "pricing.py:priceStats": 1,
+     "pricing.py:median": 1,
+     "pricing.py:percentile": 2
+    }
+   },
+   "race": {
+    "zane": 15,
+    "ai": 11,
+    "zane_by_fn": {
+     "search.py:AttributeIndex.search": 1,
+     "hashmap.py:HashMap.get": 6,
+     "hashmap.py:HashMap.hash": 6,
+     "search.py:searchLinear": 1,
+     "search.py:searchLinear.<locals>.<genexpr>": 1
+    }
+   }
+  },
+  "nike": {
+   "grade": {
+    "zane": 36,
+    "ai": 362,
+    "zane_by_fn": {
+     "hashmap.py:HashMap.get": 14,
+     "hashmap.py:HashMap.hash": 14,
+     "hashmap.py:HashMap.__contains__": 1,
+     "search.py:AttributeIndex.search": 3,
+     "pricing.py:priceStats": 1,
+     "pricing.py:median": 1,
+     "pricing.py:percentile": 2
+    }
+   },
+   "race": {
+    "zane": 15,
+    "ai": 11,
+    "zane_by_fn": {
+     "search.py:AttributeIndex.search": 1,
+     "hashmap.py:HashMap.get": 6,
+     "hashmap.py:HashMap.hash": 6,
+     "search.py:searchLinear": 1,
+     "search.py:searchLinear.<locals>.<genexpr>": 1
+    }
+   }
+  },
+  "jordan": {
+   "grade": {
+    "zane": 36,
+    "ai": 197,
+    "zane_by_fn": {
+     "hashmap.py:HashMap.get": 14,
+     "hashmap.py:HashMap.hash": 14,
+     "hashmap.py:HashMap.__contains__": 1,
+     "search.py:AttributeIndex.search": 3,
+     "pricing.py:priceStats": 1,
+     "pricing.py:median": 1,
+     "pricing.py:percentile": 2
+    }
+   },
+   "race": {
+    "zane": 15,
+    "ai": 11,
+    "zane_by_fn": {
+     "search.py:AttributeIndex.search": 1,
+     "hashmap.py:HashMap.get": 6,
+     "hashmap.py:HashMap.hash": 6,
+     "search.py:searchLinear": 1,
+     "search.py:searchLinear.<locals>.<genexpr>": 1
+    }
+   }
+  }
+ },
+ "lock": {
+  "source": "github.com/QuasiBroom14489/ResaleClassifier",
+  "sha": "dd6e936cfa64cd7f963f5882cfe8a79efa72c51a",
+  "files": [
+   {
+    "path": "vendor/resale_grader/hashmap.py",
+    "sha256": "fca15b5eca8eab2837778060a15689b9985a9db412abb851c38a7821f212e27a",
+    "ok": true
+   },
+   {
+    "path": "vendor/resale_grader/search.py",
+    "sha256": "ca989b3b9266ef6ac9abb96edfd68fa47753795ecd1141fd3925dc540e954025",
+    "ok": true
+   },
+   {
+    "path": "vendor/resale_grader/pricing.py",
+    "sha256": "cd875732e504d4daa4ebf04a0373bb352b539a68f5c2dd6ee827b7c38ae3adca",
+    "ok": true
+   },
+   {
+    "path": "vendor/resale_grader/__init__.py",
+    "sha256": "f8a58aea79efbb7ee77dafb78189e37053531cc7d1480f47125c8162cb4b9cf5",
+    "ok": true
+   },
+   {
+    "path": "vendor/tests/test_hahshmap.py",
+    "sha256": "890655124b39a920286bba676e23c23c4ec2407d00938b753aa8c47d9b980151",
+    "ok": true
+   },
+   {
+    "path": "vendor/tests/test_pricing.py",
+    "sha256": "85ada123cb5d2d400866285ff40cd5f4e6fb298df6598498f0349ed0da4e6bd0",
+    "ok": true
+   },
+   {
+    "path": "vendor/tests/test_search.py",
+    "sha256": "825a3271569e4f5de22e4207f499aecd1574fc59d31ba9dc34db87e40b6f6f2d",
+    "ok": true
+   }
+  ],
+  "all_ok": true
+ },
+ "commits": {
+  "total": 6,
+  "ai_coauthored": 6
+ }
+}

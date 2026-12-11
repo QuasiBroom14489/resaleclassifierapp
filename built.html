@@ -1,0 +1,298 @@
+<!DOCTYPE html><html lang="en" data-astro-cid-hkbrpulz><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Who built what · resale grader</title><meta name="description" content="Grade a secondhand listing A–F from 100,000 real Mercari listings, then flip on X-ray to watch the hash map and indexes find the answer."><meta property="og:title" content="Who built what · resale grader"><meta property="og:description" content="Grade a secondhand listing A–F from 100,000 real Mercari listings, then flip on X-ray to watch the hash map and indexes find the answer."><meta property="og:image" content="https://quasibroom14489.github.io/resaleclassifierapp/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0e1116"><link rel="icon" href="/resaleclassifierapp/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/resaleclassifierapp/_astro/app.BhbAzzti.css"></head><body data-astro-cid-hkbrpulz><header class="top" data-astro-cid-hkbrpulz><a class="brand" href="/resaleclassifierapp" aria-label="Resale grader home" data-astro-cid-hkbrpulz><span class="slash" data-astro-cid-hkbrpulz>resale</span>/grader</a><nav aria-label="Main" data-astro-cid-hkbrpulz><a href="/resaleclassifierapp" data-astro-cid-hkbrpulz>Grade</a><a href="/resaleclassifierapp/accuracy" data-astro-cid-hkbrpulz>Accuracy</a><a href="/resaleclassifierapp/data" data-astro-cid-hkbrpulz>Data</a><a href="/resaleclassifierapp/built" aria-current="page" data-astro-cid-hkbrpulz>Who built what</a><a href="https://github.com/QuasiBroom14489/ResaleClassifier" rel="noopener" data-astro-cid-hkbrpulz>The data structures ↗</a></nav></header><main data-astro-cid-hkbrpulz><article class="prose-page built"><h1>Who built what</h1><p class="lede muted">Zane hand-wrote the data structures for CSE 20312. Everything around them, the grader, this site and the X-ray, was built with AI at his direction, for his review. This page measures the split instead of just claiming it.</p><p class="legend small"><span><span class="own own-zane"><i aria-hidden="true"></i>Zane's code</span> <span class="muted">hand-written, run unmodified</span></span><span><span class="own own-ai"><i aria-hidden="true"></i>Built with AI</span> <span class="muted">everything else in this repo</span></span></p><section class="card"><p class="label">Where the line came from: his README</p><blockquote class="ex-quote big"><p>The original proposal included a full resale grading system. After discussing the scope with my TA, I focused the final project on listing search and price statistics. This provides a foundation for a future resale grading application.</p></blockquote><p class="faint small">README, introduction. And under "Future work":</p><blockquote class="ex-quote big"><p>The index can be reused by a separate application to find comparable listings and eventually estimate resale value, profit, and margins. Title similarity, automatic grading, and a graphical interface are outside the scope of this submission.</p></blockquote><p class="small muted">This app is that future application: the grading, title matching and interface he scoped out, built by AI on top of his index.</p></section><section class="card"><p class="label">Lines of code (non-blank, counted from git)</p><div class="loc-bar" role="img" aria-label="Zane 572 lines, AI 3873 lines"><span class="loc-z" style="width:12.9%"></span><span class="loc-a"></span></div><div class="split-cols"><div><h2 class="col-h"><span class="own own-zane"><i aria-hidden="true"></i>Zane</span> <b class="mono">572</b> lines</h2><table class="cx-table"><tbody><tr><td><code>vendor/resale_grader/</code><div class="faint small">His data structures (hash map, attribute index, price stats)</div></td><td class="mono">288</td></tr><tr><td><code>vendor/tests/</code><div class="faint small">His unit tests</div></td><td class="mono">284</td></tr></tbody></table></div><div><h2 class="col-h"><span class="own own-ai"><i aria-hidden="true"></i>AI</span> <b class="mono">3,873</b> lines</h2><table class="cx-table"><tbody><tr><td><code>grader/</code><div class="faint small">Grader: words, word index, similarity, fallback ladder, fees, grades, confidence, tracing</div></td><td class="mono">846</td></tr><tr><td><code>eval/</code><div class="faint small">Backtest harness</div></td><td class="mono">221</td></tr><tr><td><code>tests/</code><div class="faint small">Grader tests</div></td><td class="mono">137</td></tr><tr><td><code>tools/</code><div class="faint small">Build tools: vendoring + hash lock, exports, benchmarks</div></td><td class="mono">398</td></tr><tr><td><code>web/</code><div class="faint small">Website, X-ray visualizations, in-browser engine</div></td><td class="mono">2271</td></tr></tbody></table></div></div><p class="small muted">His side counts only the files this app runs, plus their unit tests. The course grades his whole submission, which also has a CLI, data loading, more tests, a benchmark script, a plotting script, and his README and written analysis. This site doesn't run those, so they aren't counted here. Every commit in this app&#39;s repo is marked as co-authored by Claude.</p></section><section class="card"><p class="label">The boundary: the only places the app touches his code</p><p class="small muted">The app imports his three files and calls 14 of his 17 functions. It never calls <code>HashMap.loadFactor</code>, <code>HashMap.delete</code>, <code>AttributeIndex.searchStats</code>. Counts come from a profiler hook (<code>sys.setprofile</code>; a generator counts once) while <code>tools/export_provenance.py</code> ran the same code the browser runs. His <code>AttributeIndex.build</code> and <code>searchLinear</code> read rows through a small AI-built stand-in for pandas (<code>grader/data.py</code>), because pandas doesn't ship to the browser.</p><div class="who-split"><div class="who-n zane"><span class="own own-zane"><i aria-hidden="true"></i>Zane</span><b class="mono">2.3M</b><span class="muted small">calls inside his AttributeIndex.build to index 100k listings (the AI word index adds 2.1M calls into his HashMap)</span></div><div class="who-n zane"><span class="own own-zane"><i aria-hidden="true"></i>Zane</span><b class="mono">~42</b><span class="muted small">calls into his code per grade (example average)</span></div><div class="who-n ai"><span class="own own-ai"><i aria-hidden="true"></i>AI</span><b class="mono">~276</b><span class="muted small">calls into the grader per grade</span></div></div><ul class="fn-list"><li><span class="mono fn-n" title="calls while building the index">849k</span><details class="src-view"><summary><code>HashMap.__contains__</code> <span class="faint mono">hashmap.py · lines 2–4</span></summary><pre class="code"><code><span class="cl"><i class="ln">2</i>    # want to make iterable for search
+</span><span class="cl"><i class="ln">3</i>    def __contains__(self, item):
+</span><span class="cl"><i class="ln">4</i>        return self.get(item) is not None
+</span></code></pre></details></li><li><span class="mono fn-n" title="calls while building the index">4</span><details class="src-view"><summary><code>HashMap.__init__</code> <span class="faint mono">hashmap.py · lines 9–13</span></summary><pre class="code"><code><span class="cl"><i class="ln">9</i>    def __init__(self, capacity=8):
+</span><span class="cl"><i class="ln">10</i>        self.capacity = capacity
+</span><span class="cl"><i class="ln">11</i>        self.size = 0
+</span><span class="cl"><i class="ln">12</i>        self.keys = [None] * capacity
+</span><span class="cl"><i class="ln">13</i>        self.values = [None] * capacity
+</span></code></pre></details></li><li><span class="mono fn-n" title="calls while building the index">1.7M</span><details class="src-view"><summary><code>HashMap.hash</code> <span class="faint mono">hashmap.py · lines 19–25</span></summary><pre class="code"><code><span class="cl"><i class="ln">19</i>    def hash(self, key):
+</span><span class="cl"><i class="ln">20</i>        h = 5381
+</span><span class="cl"><i class="ln">21</i>        # condition stored as ints which messes with ahsh function. convert to string first
+</span><span class="cl"><i class="ln">22</i>        key = str(key)
+</span><span class="cl"><i class="ln">23</i>        for char in key:
+</span><span class="cl"><i class="ln">24</i>            h = (h * 33 + ord(char)) &amp; 0xFFFFFFFF
+</span><span class="cl"><i class="ln">25</i>        return h % self.capacity
+</span></code></pre></details></li><li><span class="mono fn-n" title="calls while building the index">79k</span><details class="src-view"><summary><code>HashMap.put</code> <span class="faint mono">hashmap.py · lines 29–59</span></summary><pre class="code"><code><span class="cl"><i class="ln">29</i>    def put(self, key, value):
+</span><span class="cl"><i class="ln">30</i> 
+</span><span class="cl"><i class="ln">31</i>        if (self.size + 1) / self.capacity &gt; 0.7:
+</span><span class="cl"><i class="ln">32</i>            self.resize()
+</span><span class="cl"><i class="ln">33</i> 
+</span><span class="cl"><i class="ln">34</i>        index = self.hash(key)
+</span><span class="cl"><i class="ln">35</i> 
+</span><span class="cl"><i class="ln">36</i>        # make put handle tombstones.
+</span><span class="cl"><i class="ln">37</i>        # reuse deleted indicies
+</span><span class="cl"><i class="ln">38</i>        firstTombstone = None
+</span><span class="cl"><i class="ln">39</i> 
+</span><span class="cl"><i class="ln">40</i>        while self.keys[index] is not None:
+</span><span class="cl"><i class="ln">41</i>            # Check at every index, so it must be inside loop. Do not automatically stop when found because the key could
+</span><span class="cl"><i class="ln">42</i>            # still exist further down in code
+</span><span class="cl"><i class="ln">43</i>            if self.keys[index] is self.TOMBSTONE:
+</span><span class="cl"><i class="ln">44</i>                if firstTombstone is None:
+</span><span class="cl"><i class="ln">45</i>                    firstTombstone = index
+</span><span class="cl"><i class="ln">46</i> 
+</span><span class="cl"><i class="ln">47</i>            # account for wrap around and duplicate keys
+</span><span class="cl"><i class="ln">48</i>            if self.keys[index] == key:
+</span><span class="cl"><i class="ln">49</i>                self.values[index] = value
+</span><span class="cl"><i class="ln">50</i>                return
+</span><span class="cl"><i class="ln">51</i> 
+</span><span class="cl"><i class="ln">52</i>            index = (index + 1) % self.capacity
+</span><span class="cl"><i class="ln">53</i> 
+</span><span class="cl"><i class="ln">54</i>        if firstTombstone is not None:
+</span><span class="cl"><i class="ln">55</i>            index = firstTombstone
+</span><span class="cl"><i class="ln">56</i> 
+</span><span class="cl"><i class="ln">57</i>        self.keys[index] = key
+</span><span class="cl"><i class="ln">58</i>        self.values[index] = value
+</span><span class="cl"><i class="ln">59</i>        self.size += 1
+</span></code></pre></details></li><li><span class="mono fn-n" title="calls while building the index">28k</span><details class="src-view"><summary><code>HashMap.__setitem__</code> <span class="faint mono">hashmap.py · lines 61–64</span></summary><pre class="code"><code><span class="cl"><i class="ln">61</i>    # add __setitem__ magic method so that index works with hashMap and
+</span><span class="cl"><i class="ln">62</i>    # helps with testing
+</span><span class="cl"><i class="ln">63</i>    def __setitem__(self, key, value):
+</span><span class="cl"><i class="ln">64</i>        self.put(key, value)
+</span></code></pre></details></li><li><span class="mono fn-n" title="calls while building the index">1.7M</span><details class="src-view"><summary><code>HashMap.get</code> <span class="faint mono">hashmap.py · lines 66–83</span></summary><pre class="code"><code><span class="cl"><i class="ln">66</i>    # default=None to allow for a parameter for custom
+</span><span class="cl"><i class="ln">67</i>    # return val by default it is none thus default=None
+</span><span class="cl"><i class="ln">68</i>    def get(self, key, default=None):
+</span><span class="cl"><i class="ln">69</i>        # find start
+</span><span class="cl"><i class="ln">70</i>        index = self.hash(key)
+</span><span class="cl"><i class="ln">71</i>        startIndex = index
+</span><span class="cl"><i class="ln">72</i> 
+</span><span class="cl"><i class="ln">73</i>        # search
+</span><span class="cl"><i class="ln">74</i>        while self.keys[index] is not None:
+</span><span class="cl"><i class="ln">75</i>            if self.keys[index] == key:
+</span><span class="cl"><i class="ln">76</i>                return self.values[index]
+</span><span class="cl"><i class="ln">77</i> 
+</span><span class="cl"><i class="ln">78</i>            index = (index + 1) % self.capacity
+</span><span class="cl"><i class="ln">79</i>            # prevent infinite loop
+</span><span class="cl"><i class="ln">80</i>            if index == startIndex:
+</span><span class="cl"><i class="ln">81</i>                return default
+</span><span class="cl"><i class="ln">82</i> 
+</span><span class="cl"><i class="ln">83</i>        return default
+</span></code></pre></details></li><li><span class="mono fn-n" title="calls while building the index">30</span><details class="src-view"><summary><code>HashMap.resize</code> <span class="faint mono">hashmap.py · lines 93–104</span></summary><pre class="code"><code><span class="cl"><i class="ln">93</i>    def resize(self):
+</span><span class="cl"><i class="ln">94</i>        oldKeys = self.keys
+</span><span class="cl"><i class="ln">95</i>        oldValues = self.values
+</span><span class="cl"><i class="ln">96</i> 
+</span><span class="cl"><i class="ln">97</i>        self.capacity *= 2
+</span><span class="cl"><i class="ln">98</i>        self.keys = [None] * self.capacity
+</span><span class="cl"><i class="ln">99</i>        self.values = [None] * self.capacity
+</span><span class="cl"><i class="ln">100</i>        self.size = 0
+</span><span class="cl"><i class="ln">101</i> 
+</span><span class="cl"><i class="ln">102</i>        for i in range(len(oldKeys)):
+</span><span class="cl"><i class="ln">103</i>            if oldKeys[i] is not None:
+</span><span class="cl"><i class="ln">104</i>                self.put(oldKeys[i], oldValues[i])
+</span></code></pre></details></li><li><span class="mono fn-n" title="calls while building the index">1</span><details class="src-view"><summary><code>AttributeIndex.__init__</code> <span class="faint mono">search.py · lines 9–14</span></summary><pre class="code"><code><span class="cl"><i class="ln">9</i>    def __init__(self, mapUsed=HashMap):
+</span><span class="cl"><i class="ln">10</i>        self.by_brand = mapUsed()
+</span><span class="cl"><i class="ln">11</i>        self.by_category = mapUsed()
+</span><span class="cl"><i class="ln">12</i>        self.by_condition = mapUsed()
+</span><span class="cl"><i class="ln">13</i>        self.by_price = []
+</span><span class="cl"><i class="ln">14</i>        self.listings = None
+</span></code></pre></details></li><li><span class="mono fn-n" title="calls while building the index">1</span><details class="src-view"><summary><code>AttributeIndex.build</code> <span class="faint mono">search.py · lines 16–61</span></summary><pre class="code"><code><span class="cl"><i class="ln">16</i>    def build(self, listings):
+</span><span class="cl"><i class="ln">17</i>        self.listings = listings
+</span><span class="cl"><i class="ln">18</i>        # iterrows allows loop through data frame 1 row at a time
+</span><span class="cl"><i class="ln">19</i>        for index, row in listings.iterrows():
+</span><span class="cl"><i class="ln">20</i>            # strip and to lower so that brand names that have trailing spaces or different capitalization are still same
+</span><span class="cl"><i class="ln">21</i>            brand = row[&quot;brand_name&quot;].strip().lower()
+</span><span class="cl"><i class="ln">22</i> 
+</span><span class="cl"><i class="ln">23</i>            if brand:
+</span><span class="cl"><i class="ln">24</i>                if brand in self.by_brand:
+</span><span class="cl"><i class="ln">25</i>                    self.by_brand.get(brand).append(index)
+</span><span class="cl"><i class="ln">26</i>                else:
+</span><span class="cl"><i class="ln">27</i>                    self.by_brand[brand] = [index]
+</span><span class="cl"><i class="ln">28</i> 
+</span><span class="cl"><i class="ln">29</i>            category = row[&quot;category_name&quot;].strip().lower()
+</span><span class="cl"><i class="ln">30</i>            # the mercari dataset that I am use=ing handles categories with multiple levels Ex: mens/shoes/boots
+</span><span class="cl"><i class="ln">31</i>            # these listing should be stored in: &quot;mens&quot;, &quot;mens/shoes&quot;, and &quot;mens/shoes/boots&quot;
+</span><span class="cl"><i class="ln">32</i>            parts = category.split(&quot;/&quot;)
+</span><span class="cl"><i class="ln">33</i>            prefixes = []
+</span><span class="cl"><i class="ln">34</i> 
+</span><span class="cl"><i class="ln">35</i>            i = 0
+</span><span class="cl"><i class="ln">36</i>            prefix = parts[i]
+</span><span class="cl"><i class="ln">37</i>            while i &lt; len(parts):
+</span><span class="cl"><i class="ln">38</i>                prefixes.append(prefix)
+</span><span class="cl"><i class="ln">39</i>                i += 1
+</span><span class="cl"><i class="ln">40</i> 
+</span><span class="cl"><i class="ln">41</i>                if i &lt; len(parts):
+</span><span class="cl"><i class="ln">42</i>                    prefix = prefix + &quot;/&quot; + parts[i]
+</span><span class="cl"><i class="ln">43</i> 
+</span><span class="cl"><i class="ln">44</i>            # same as by brand check if exists if not add if it does just add the index to the list of vals
+</span><span class="cl"><i class="ln">45</i>            for prefix in prefixes:
+</span><span class="cl"><i class="ln">46</i>                if prefix in self.by_category:
+</span><span class="cl"><i class="ln">47</i>                    self.by_category.get(prefix).append(index)
+</span><span class="cl"><i class="ln">48</i>                else:
+</span><span class="cl"><i class="ln">49</i>                    self.by_category[prefix] = [index]
+</span><span class="cl"><i class="ln">50</i> 
+</span><span class="cl"><i class="ln">51</i>            condition = row[&quot;item_condition_id&quot;]
+</span><span class="cl"><i class="ln">52</i> 
+</span><span class="cl"><i class="ln">53</i>            if condition in self.by_condition:
+</span><span class="cl"><i class="ln">54</i>                self.by_condition.get(condition).append(index)
+</span><span class="cl"><i class="ln">55</i>            else:
+</span><span class="cl"><i class="ln">56</i>                self.by_condition[condition] = [index]
+</span><span class="cl"><i class="ln">57</i> 
+</span><span class="cl"><i class="ln">58</i>            price = row[&quot;price&quot;]
+</span><span class="cl"><i class="ln">59</i>            self.by_price.append((price, index))
+</span><span class="cl"><i class="ln">60</i> 
+</span><span class="cl"><i class="ln">61</i>        self.by_price.sort()
+</span></code></pre></details></li><li><span class="mono fn-n" title="calls while building the index">query</span><details class="src-view"><summary><code>AttributeIndex.search</code> <span class="faint mono">search.py · lines 63–118</span></summary><pre class="code"><code><span class="cl"><i class="ln">63</i>    def search(
+</span><span class="cl"><i class="ln">64</i>        self, brand=None, category=None, condition=None, minPrice=None, maxPrice=None
+</span><span class="cl"><i class="ln">65</i>    ):
+</span><span class="cl"><i class="ln">66</i>        matches = []
+</span><span class="cl"><i class="ln">67</i> 
+</span><span class="cl"><i class="ln">68</i>        # check if attribute is none, if not add all of the ids to matches
+</span><span class="cl"><i class="ln">69</i> 
+</span><span class="cl"><i class="ln">70</i>        if brand is not None:
+</span><span class="cl"><i class="ln">71</i>            brand = brand.strip().lower()
+</span><span class="cl"><i class="ln">72</i>            ids = self.by_brand.get(brand, [])
+</span><span class="cl"><i class="ln">73</i>            matches.append(ids)
+</span><span class="cl"><i class="ln">74</i> 
+</span><span class="cl"><i class="ln">75</i>        if category is not None:
+</span><span class="cl"><i class="ln">76</i>            category = category.strip().lower()
+</span><span class="cl"><i class="ln">77</i>            ids = self.by_category.get(category, [])
+</span><span class="cl"><i class="ln">78</i>            matches.append(ids)
+</span><span class="cl"><i class="ln">79</i> 
+</span><span class="cl"><i class="ln">80</i>        if condition is not None:
+</span><span class="cl"><i class="ln">81</i>            ids = self.by_condition.get(condition, [])
+</span><span class="cl"><i class="ln">82</i>            matches.append(ids)
+</span><span class="cl"><i class="ln">83</i> 
+</span><span class="cl"><i class="ln">84</i>        # Add Binary search for min and max price
+</span><span class="cl"><i class="ln">85</i>        # can use python bisect functions
+</span><span class="cl"><i class="ln">86</i> 
+</span><span class="cl"><i class="ln">87</i>        if minPrice is not None or maxPrice is not None:
+</span><span class="cl"><i class="ln">88</i>            if minPrice is not None:
+</span><span class="cl"><i class="ln">89</i>                left = bisect_left(self.by_price, (minPrice, -1))
+</span><span class="cl"><i class="ln">90</i>            else:
+</span><span class="cl"><i class="ln">91</i>                left = 0
+</span><span class="cl"><i class="ln">92</i> 
+</span><span class="cl"><i class="ln">93</i>            if maxPrice is not None:
+</span><span class="cl"><i class="ln">94</i>                right = bisect_right(self.by_price, (maxPrice, float(&quot;inf&quot;)))
+</span><span class="cl"><i class="ln">95</i>            else:
+</span><span class="cl"><i class="ln">96</i>                right = len(self.by_price)
+</span><span class="cl"><i class="ln">97</i> 
+</span><span class="cl"><i class="ln">98</i>            priceIds = [listingID for price, listingID in self.by_price[left:right]]
+</span><span class="cl"><i class="ln">99</i> 
+</span><span class="cl"><i class="ln">100</i>            matches.append(priceIds)
+</span><span class="cl"><i class="ln">101</i> 
+</span><span class="cl"><i class="ln">102</i>        # we now have matces wich contains at most four lists of id &quot;matches&quot; for each respective attribute
+</span><span class="cl"><i class="ln">103</i>        # We sort matches by length because starting with the smallest list makes handling set intersection more efficient
+</span><span class="cl"><i class="ln">104</i>        # ex: len(matches[condition]) = 50,000. len(matches[brand]) = 2000 len(matches[category]) = 300
+</span><span class="cl"><i class="ln">105</i>        # there can at most be 300 elements in the intersection so start with category attribute
+</span><span class="cl"><i class="ln">106</i>        if not matches:
+</span><span class="cl"><i class="ln">107</i>            raise ValueError(&quot;At least one search filter is required&quot;)
+</span><span class="cl"><i class="ln">108</i> 
+</span><span class="cl"><i class="ln">109</i>        matches.sort(key=len)
+</span><span class="cl"><i class="ln">110</i>        result = set(matches[0])
+</span><span class="cl"><i class="ln">111</i> 
+</span><span class="cl"><i class="ln">112</i>        # intersection_update modifies set to only keep elements shared with other set
+</span><span class="cl"><i class="ln">113</i>        # index 0 already processed so start at 1
+</span><span class="cl"><i class="ln">114</i> 
+</span><span class="cl"><i class="ln">115</i>        for l in matches[1:]:
+</span><span class="cl"><i class="ln">116</i>            result.intersection_update(l)
+</span><span class="cl"><i class="ln">117</i> 
+</span><span class="cl"><i class="ln">118</i>        return sorted(result)
+</span></code></pre></details></li><li><span class="mono fn-n" title="calls while building the index">query</span><details class="src-view"><summary><code>searchLinear</code> <span class="faint mono">search.py · lines 136–183</span></summary><pre class="code"><code><span class="cl"><i class="ln">136</i># search until found all the way through list  O(n)
+</span><span class="cl"><i class="ln">137</i>def searchLinear(
+</span><span class="cl"><i class="ln">138</i>    listings, brand=None, category=None, condition=None, minPrice=None, maxPrice=None
+</span><span class="cl"><i class="ln">139</i>):
+</span><span class="cl"><i class="ln">140</i> 
+</span><span class="cl"><i class="ln">141</i>    filters = [brand, category, condition, minPrice, maxPrice]
+</span><span class="cl"><i class="ln">142</i> 
+</span><span class="cl"><i class="ln">143</i>    if all(f is None for f in filters):
+</span><span class="cl"><i class="ln">144</i>        raise ValueError(&quot;At least one search filter required&quot;)
+</span><span class="cl"><i class="ln">145</i> 
+</span><span class="cl"><i class="ln">146</i>    results = []
+</span><span class="cl"><i class="ln">147</i> 
+</span><span class="cl"><i class="ln">148</i>    if category is not None:
+</span><span class="cl"><i class="ln">149</i>        category = category.strip().lower()
+</span><span class="cl"><i class="ln">150</i> 
+</span><span class="cl"><i class="ln">151</i>    if brand is not None:
+</span><span class="cl"><i class="ln">152</i>        brand = brand.strip().lower()
+</span><span class="cl"><i class="ln">153</i> 
+</span><span class="cl"><i class="ln">154</i>    for listingID, row in listings.iterrows():
+</span><span class="cl"><i class="ln">155</i>        if brand is not None:
+</span><span class="cl"><i class="ln">156</i>            rowBrand = row[&quot;brand_name&quot;].strip().lower()
+</span><span class="cl"><i class="ln">157</i> 
+</span><span class="cl"><i class="ln">158</i>            if not rowBrand or rowBrand != brand:
+</span><span class="cl"><i class="ln">159</i>                continue
+</span><span class="cl"><i class="ln">160</i> 
+</span><span class="cl"><i class="ln">161</i>        if condition is not None:
+</span><span class="cl"><i class="ln">162</i>            if row[&quot;item_condition_id&quot;] != condition:
+</span><span class="cl"><i class="ln">163</i>                continue
+</span><span class="cl"><i class="ln">164</i> 
+</span><span class="cl"><i class="ln">165</i>        if category is not None:
+</span><span class="cl"><i class="ln">166</i>            rowCategory = row[&quot;category_name&quot;].strip().lower()
+</span><span class="cl"><i class="ln">167</i>            searchCategory = category
+</span><span class="cl"><i class="ln">168</i>            if not (
+</span><span class="cl"><i class="ln">169</i>                rowCategory == searchCategory
+</span><span class="cl"><i class="ln">170</i>                or rowCategory.startswith(searchCategory + &quot;/&quot;)
+</span><span class="cl"><i class="ln">171</i>            ):
+</span><span class="cl"><i class="ln">172</i>                continue
+</span><span class="cl"><i class="ln">173</i> 
+</span><span class="cl"><i class="ln">174</i>        price = row[&quot;price&quot;]
+</span><span class="cl"><i class="ln">175</i> 
+</span><span class="cl"><i class="ln">176</i>        if minPrice is not None and price &lt; minPrice:
+</span><span class="cl"><i class="ln">177</i>            continue
+</span><span class="cl"><i class="ln">178</i>        if maxPrice is not None and price &gt; maxPrice:
+</span><span class="cl"><i class="ln">179</i>            continue
+</span><span class="cl"><i class="ln">180</i> 
+</span><span class="cl"><i class="ln">181</i>        results.append(listingID)
+</span><span class="cl"><i class="ln">182</i> 
+</span><span class="cl"><i class="ln">183</i>    return results
+</span></code></pre></details></li><li><span class="mono fn-n" title="calls while building the index">query</span><details class="src-view"><summary><code>median</code> <span class="faint mono">pricing.py · lines 1–15</span></summary><pre class="code"><code><span class="cl"><i class="ln">1</i># Calculate median - check list not empty, create sorted copy, get len, return // 2 (integer division). Worst case nlogn because sorted function
+</span><span class="cl"><i class="ln">2</i>def median(prices, presorted=False):
+</span><span class="cl"><i class="ln">3</i>    if not prices:
+</span><span class="cl"><i class="ln">4</i>        return None
+</span><span class="cl"><i class="ln">5</i> 
+</span><span class="cl"><i class="ln">6</i>    if not presorted:
+</span><span class="cl"><i class="ln">7</i>        prices = sorted(prices)
+</span><span class="cl"><i class="ln">8</i> 
+</span><span class="cl"><i class="ln">9</i>    n = len(prices)
+</span><span class="cl"><i class="ln">10</i>    mid = n // 2
+</span><span class="cl"><i class="ln">11</i> 
+</span><span class="cl"><i class="ln">12</i>    if n % 2 == 0:
+</span><span class="cl"><i class="ln">13</i>        return (prices[mid - 1] + prices[mid]) / 2
+</span><span class="cl"><i class="ln">14</i> 
+</span><span class="cl"><i class="ln">15</i>    return prices[mid]
+</span></code></pre></details></li><li><span class="mono fn-n" title="calls while building the index">query</span><details class="src-view"><summary><code>percentile</code> <span class="faint mono">pricing.py · lines 18–39</span></summary><pre class="code"><code><span class="cl"><i class="ln">18</i># percentile calculation we want to calculate p percentile of list of prices. Result = Lower + weight(Upper-Lower)
+</span><span class="cl"><i class="ln">19</i>def percentile(prices, p, presorted=False):
+</span><span class="cl"><i class="ln">20</i>    if not 0 &lt;= p &lt;= 1:
+</span><span class="cl"><i class="ln">21</i>        raise ValueError(&quot;P must be between 0 and 1&quot;)
+</span><span class="cl"><i class="ln">22</i> 
+</span><span class="cl"><i class="ln">23</i>    if not prices:
+</span><span class="cl"><i class="ln">24</i>        return None
+</span><span class="cl"><i class="ln">25</i> 
+</span><span class="cl"><i class="ln">26</i>    if not presorted:
+</span><span class="cl"><i class="ln">27</i>        prices = sorted(prices)
+</span><span class="cl"><i class="ln">28</i> 
+</span><span class="cl"><i class="ln">29</i>    n = len(prices)
+</span><span class="cl"><i class="ln">30</i>    position = p * (n - 1)
+</span><span class="cl"><i class="ln">31</i> 
+</span><span class="cl"><i class="ln">32</i>    lower = int(position)
+</span><span class="cl"><i class="ln">33</i>    # if lower != n-1:
+</span><span class="cl"><i class="ln">34</i>    #     upper = lower + 1
+</span><span class="cl"><i class="ln">35</i>    upper = min(lower + 1, n - 1)
+</span><span class="cl"><i class="ln">36</i> 
+</span><span class="cl"><i class="ln">37</i>    weight = position - lower
+</span><span class="cl"><i class="ln">38</i> 
+</span><span class="cl"><i class="ln">39</i>    return prices[lower] + weight * (prices[upper] - prices[lower])
+</span></code></pre></details></li><li><span class="mono fn-n" title="calls while building the index">query</span><details class="src-view"><summary><code>priceStats</code> <span class="faint mono">pricing.py · lines 42–65</span></summary><pre class="code"><code><span class="cl"><i class="ln">42</i># I can sort in this method to reduce time sorting seperatley for min max and median is slow
+</span><span class="cl"><i class="ln">43</i>def priceStats(prices):
+</span><span class="cl"><i class="ln">44</i> 
+</span><span class="cl"><i class="ln">45</i>    if not prices:
+</span><span class="cl"><i class="ln">46</i>        return {
+</span><span class="cl"><i class="ln">47</i>            &quot;Count&quot;: 0,
+</span><span class="cl"><i class="ln">48</i>            &quot;Median&quot;: None,
+</span><span class="cl"><i class="ln">49</i>            &quot;25th Percentile&quot;: None,
+</span><span class="cl"><i class="ln">50</i>            &quot;75th Percentile&quot;: None,
+</span><span class="cl"><i class="ln">51</i>            &quot;Minimum&quot;: None,
+</span><span class="cl"><i class="ln">52</i>            &quot;Maximum&quot;: None,
+</span><span class="cl"><i class="ln">53</i>        }
+</span><span class="cl"><i class="ln">54</i> 
+</span><span class="cl"><i class="ln">55</i>    prices = sorted(prices)
+</span><span class="cl"><i class="ln">56</i> 
+</span><span class="cl"><i class="ln">57</i>    stats = {
+</span><span class="cl"><i class="ln">58</i>        &quot;Count&quot;: len(prices),
+</span><span class="cl"><i class="ln">59</i>        &quot;Median&quot;: median(prices, presorted=True),
+</span><span class="cl"><i class="ln">60</i>        &quot;25th Percentile&quot;: percentile(prices, 0.25, presorted=True),
+</span><span class="cl"><i class="ln">61</i>        &quot;75th Percentile&quot;: percentile(prices, 0.75, presorted=True),
+</span><span class="cl"><i class="ln">62</i>        &quot;Minimum&quot;: prices[0],
+</span><span class="cl"><i class="ln">63</i>        &quot;Maximum&quot;: prices[-1],
+</span><span class="cl"><i class="ln">64</i>    }
+</span><span class="cl"><i class="ln">65</i>    return stats
+</span></code></pre></details></li></ul><p class="faint small">Left column: calls into each function while both indexes were built (his AttributeIndex, and the AI word index stored in his HashMap). "query" = only called when grading or searching.</p></section><section class="card"><p class="label">Proof it's unmodified</p><p class="small muted">A build tool copies his files byte for byte with <code>git show</code> (nothing is ever run inside his repo), marks them read-only, and records a sha256 for each. <code>tools/check_vendor.py</code> re-checks them against that record, and the export step re-hashes them. Status when this page was generated: <b>all match</b>, commit <code>dd6e936</code>.</p><table class="cx-table"><thead><tr><th>File</th><th>sha256</th><th></th></tr></thead><tbody><tr><td><code>resale_grader/hashmap.py</code></td><td class="mono faint">fca15b5eca8eab28…</td><td>✓</td></tr><tr><td><code>resale_grader/search.py</code></td><td class="mono faint">ca989b3b9266ef6a…</td><td>✓</td></tr><tr><td><code>resale_grader/pricing.py</code></td><td class="mono faint">cd875732e504d4da…</td><td>✓</td></tr><tr><td><code>resale_grader/__init__.py</code></td><td class="mono faint">f8a58aea79efbb7e…</td><td>✓</td></tr><tr><td><code>tests/test_hahshmap.py</code></td><td class="mono faint">890655124b39a920…</td><td>✓</td></tr><tr><td><code>tests/test_pricing.py</code></td><td class="mono faint">85ada123cb5d2d40…</td><td>✓</td></tr><tr><td><code>tests/test_search.py</code></td><td class="mono faint">825a3271569e4f5d…</td><td>✓</td></tr></tbody></table><p class="small muted">His HashMap has a few known quirks (for example, its <code>loadFactor()</code> reports one more key than the map holds). The app works around them in its own code and never patches his; fixing them is his call.</p></section><section class="card"><p class="label">Who decided what</p><div class="split-cols"><div><h2 class="col-h"><span class="own own-zane"><i aria-hidden="true"></i>Zane decided</span></h2><dl class="decided"><dt>The submission itself</dt><dd class="muted">Scope (with his TA), the HashMap, AttributeIndex, price search and priceStats, the unit tests, the benchmarks and the written analysis</dd><dt>Who the app is for</dt><dd class="muted">Recruiters, as a portfolio piece</dd><dt>How the internals show up</dt><dd class="muted">An X-ray toggle on the normal product view, not a separate tutorial</dd><dt>Division of labour</dt><dd class="muted">AI builds the whole app and grader; he reviews the text and UI/UX. His own work is the submission.</dd><dt>What the X-ray must show</dt><dd class="muted">Hash map + probing, the index + smallest-first intersection, benchmarks + Big-O</dd><dt>How smart the grader is</dt><dd class="muted">His proposal&#39;s spec plus a backtest; no TF-IDF</dd><dt>Look</dt><dd class="muted">&quot;Engine room&quot;: dark throughout</dd><dt>Data</dt><dd class="muted">Read Kaggle&#39;s rules himself: public use is fine, so real listings ship (a 100k-listing sample)</dd><dt>Explanations</dt><dd class="muted">Quote his README and analysis; where his docs say nothing, AI drafts from his code, labelled as a draft</dd></dl></div><div><h2 class="col-h"><span class="own own-ai"><i aria-hidden="true"></i>AI did</span></h2><ul class="tight small muted"><li>Laid out the options he chose between (three app directions, three visual styles)</li><li>Wrote every file outside vendor/: grader, backtest, build tools, tests for the grader, this site, the in-browser engine, all visualizations</li><li>Tuned the grader on validation listings and ran the one pre-registered test</li><li>Drafted the UI copy for his review, and the one explanation his docs don&#39;t cover yet (djb2)</li><li>Found quirks in his HashMap and reported them to him; it never patched his code, it works around them</li></ul></div></div></section><section class="card"><p class="label">Whose words</p><p class="small muted">The X-ray's 9 explanations: <b>8</b> are quoted word for word from his <code>docs/analysis.md</code>(commit ce48b60) and marked "in his words"; <b>1</b> is an AI summary of his code (Hashing a key (djb2)), marked as such. The Big-O table quotes his complexity table, plus one row for the AI-built grader. All other copy on the site was written by AI for his review.</p><p class="small muted">His submission README's own AI note: <q>I used AI during development for explanation and documentation.</q></p></section></article></main><footer class="foot" data-astro-cid-hkbrpulz><p data-astro-cid-hkbrpulz>Data structures (hash map, attribute index, price stats): hand-written by Zane Johnson for CSE 20312 at Notre Dame (<a href="https://github.com/QuasiBroom14489/ResaleClassifier" rel="noopener" data-astro-cid-hkbrpulz>source</a>). Grader, app, and visualizations: written by AI (Claude) at Zane's direction. <a href="/resaleclassifierapp/built" data-astro-cid-hkbrpulz>Who built what →</a></p><p class="faint" data-astro-cid-hkbrpulz>Prices come from the 2017–18 Mercari Kaggle release, and fee schedules are as of October 2026. These are estimates, not financial advice.</p></footer></body></html>

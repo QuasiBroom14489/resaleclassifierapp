@@ -1,0 +1,72 @@
+{
+ "generated": "2026-12-09",
+ "machine": "arm64 \u00b7 Python 3.14.7",
+ "queries": [
+  {
+   "brand": "Nike",
+   "category": "Men/Shoes",
+   "condition": 3
+  },
+  {
+   "brand": "Apple",
+   "category": "Electronics"
+  },
+  {
+   "category": "Women/Athletic Apparel",
+   "condition": 2
+  },
+  {
+   "brand": "Lululemon"
+  },
+  {
+   "brand": "Funko",
+   "category": "Kids/Toys",
+   "condition": 1
+  }
+ ],
+ "search": [
+  {
+   "rows": 10000,
+   "query": "median of 5 queries",
+   "linear_ms": 0.48079100088216364,
+   "custom_ms": 0.020207997295074165,
+   "dict_ms": 0.01695800165180117
+  },
+  {
+   "rows": 100000,
+   "query": "median of 5 queries",
+   "linear_ms": 5.3519170032814145,
+   "custom_ms": 0.25916700542438775,
+   "dict_ms": 0.23933300690259784
+  },
+  {
+   "rows": 1481661,
+   "query": "median of 5 queries",
+   "linear_ms": 78.20908300345764,
+   "custom_ms": 5.59975000214763,
+   "dict_ms": 5.208457994740456
+  }
+ ],
+ "build": [
+  {
+   "rows": 10000,
+   "custom_ms": 83.35475000785664,
+   "dict_ms": 7.9744579998077825
+  },
+  {
+   "rows": 100000,
+   "custom_ms": 785.785375002888,
+   "dict_ms": 80.31970800948329
+  },
+  {
+   "rows": 1481661,
+   "custom_ms": 11647.041332995286,
+   "dict_ms": 1157.4119169963524
+  }
+ ],
+ "pandas_note": {
+  "rows": 100000,
+  "custom_ms": 1790.1914579997538,
+  "dict_ms": 992.8196250111796
+ }
+}

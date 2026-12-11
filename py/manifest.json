@@ -1,0 +1,28 @@
+{
+ "files": [
+  "resale_grader/__init__.py",
+  "resale_grader/hashmap.py",
+  "resale_grader/search.py",
+  "resale_grader/pricing.py",
+  "grader/__init__.py",
+  "grader/data.py",
+  "grader/tokenize.py",
+  "grader/fees.py",
+  "grader/economics.py",
+  "grader/confidence.py",
+  "grader/market.py",
+  "grader/pipeline.py",
+  "grader/trace.py",
+  "grader/web.py"
+ ],
+ "submission_sha": "dd6e936cfa64cd7f963f5882cfe8a79efa72c51a",
+ "opts": {
+  "k": 20,
+  "thresh": 0.2,
+  "cap": 0.05,
+  "min_comps": 5,
+  "condition_mode": "pm1",
+  "max_scan": 5000,
+  "digits_must_match": false
+ }
+}
