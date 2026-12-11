@@ -11,6 +11,7 @@
     "prebuild": "node scripts/copy-pyodide.mjs",
     "build": "astro build",
     "preview": "astro preview",
+    "deploy:pages": "bash scripts/deploy-pages.sh",
     "astro": "astro",
     "test": "node --test scripts/*.test.mjs"
   },

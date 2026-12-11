@@ -18,7 +18,7 @@ const {
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL(url("/og.png"), Astro.site ?? "https://zanenaz.com").href} />
+    <meta property="og:image" content={new URL(url("/og.png"), Astro.site).href} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0e1116" />
     <link rel="icon" href={url("/favicon.svg")} type="image/svg+xml" />
