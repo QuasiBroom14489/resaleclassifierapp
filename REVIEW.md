@@ -34,6 +34,6 @@ You said you'd review the text and UI/UX choices. This is everything that needs 
 - **Trade-off:** with digits off, an "iPhone 7" title can match iPhone 6 listings. The site now grades with the frozen settings, so `/accuracy` describes exactly what runs. To turn digits back on, log it as a v2; don't change it silently.
 
 ## 5. Before it goes live (needs you)
-- Live at https://zanenaz.com/resale (own Vercel project `resale-grader`, proxied by the portfolio's vercel.json). Redeploy from web/: `vercel build --prod && vercel deploy --prebuilt --prod`.
+- Live at https://quasibroom14489.github.io/resaleclassifierapp (GitHub Pages, `gh-pages` branch; redeploy with `cd web && pnpm deploy:pages`). zanenaz.com/resale (Vercel project `resale-grader`, proxied by the portfolio) is paused with the whole Vercel team until Jan 9, 2027: the Hobby plan's 4 h Fluid Active CPU limit was used up by other projects. When it's back, redeploy from web/: `vercel build --prod && vercel deploy --prebuilt --prod`.
 - Log in to Vercel (authorize the Vercel connector via `/mcp`, or run `vercel login`) and choose the domain (`resale.zanenaz.com`?).
 - Merge `build/v1` into `main` yourself.
