@@ -1,0 +1,27 @@
+[project]
+name = "resaleclassifierapp"
+version = "0.1.0"
+description = "Resale grader + X-ray web app built on Zane's CSE 20312 data structures"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+rca = "grader.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "pandas>=2.2"]
+
+[tool.uv]
+package = true
+
+[tool.setuptools.packages.find]
+include = ["grader*", "eval*"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "vendor/tests"]
+pythonpath = [".", "vendor"]
+addopts = "-p no:cacheprovider"

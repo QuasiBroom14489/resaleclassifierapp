@@ -1,0 +1,42 @@
+---
+import Base from "../layouts/Base.astro";
+import "../styles/app.css";
+import { url } from "../lib/base";
+import { loadExamples, loadManifest } from "../lib/report";
+const ex = loadExamples();
+const stats = ex?.stats;
+const sha: string | undefined = loadManifest()?.submission_sha;
+---
+<Base active="data" title="Data · resale grader">
+  <article class="prose-page">
+    <h1>The data</h1>
+    <p class="lede muted">Where the listings come from, what the site ships, and what it doesn't.</p>
+    <section class="card">
+      <p class="label">Source</p>
+      <p class="small muted">
+        The <a href="https://www.kaggle.com/competitions/mercari-price-suggestion-challenge">Mercari Price Suggestion Challenge</a> dataset on Kaggle:
+        1,482,535 secondhand listings (1,481,661 with a price above $0), each with a title, brand, category, condition, price, and whether the seller paid shipping.
+      </p>
+    </section>
+    <section class="card">
+      <p class="label">What runs in your browser</p>
+      <ul class="small muted tight">
+        <li>A random {(stats?.rows ?? 100000).toLocaleString()}-listing sample, about 2 MB compressed: titles, brand, category, condition, price and shipping only. No descriptions or seller information.</li>
+        <li>Python runs in your browser through <a href="https://pyodide.org">Pyodide</a>. On load it builds Zane's attribute index and a word index from scratch: nothing about your listing leaves your device.</li>
+        <li>The full 1.48M listings were used offline for the accuracy test and the scaling benchmarks.</li>
+      </ul>
+    </section>
+    <section class="card">
+      <p class="label">Whose code is whose</p>
+      <ul class="small muted tight">
+        <li><b>Zane Johnson (CSE 20312):</b> the open-addressing HashMap (djb2, linear probing, resizing), the AttributeIndex with category prefixes and smallest-first intersection, the price-range binary search, the linear-scan baseline, and priceStats. The site runs his submitted code unmodified{sha ? ` (commit ${sha.slice(0, 7)})` : ""}, checked by hash.</li>
+        <li><b>Written by AI (Claude), at Zane's direction:</b> the grader on top (tokenizer, word index, similarity, fallback ladder, fees, grades, confidence), the backtest, this site, and the visualizations. The X-ray replays his code step by step and checks every replay against what his code actually returned.</li>
+        <li><a href={url("/built")}>Who built what</a> measures the split: lines, the exact functions called, and the hash check.</li>
+      </ul>
+    </section>
+    <section class="card">
+      <p class="label">Fees</p>
+      <p class="small muted">Marketplace fee schedules are simplified public rates as of October 2026 and change often. Treat grades as a quick screen, not financial advice.</p>
+    </section>
+  </article>
+</Base>

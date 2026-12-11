@@ -1,0 +1,91 @@
+---
+import Base from "../layouts/Base.astro";
+import "../styles/app.css";
+import { loadReport, pct } from "../lib/report";
+const rep = loadReport();
+const R = rep?.results;
+const rows = R ? [
+  { k: "grader", name: "This grader", note: "title-matched comparables, median price", m: R.grader },
+  { k: "submission", name: "Zane's search + priceStats", note: "brand/category/condition filter, no title matching", m: R.on_graded_rows.submission },
+  { k: "category_full", name: "Category median", note: "median price of the full category path", m: R.on_graded_rows.category_full },
+  { k: "category_top", name: "Top-level category median", note: "e.g. all of Women", m: R.on_graded_rows.category_top },
+  { k: "global", name: "One global median", note: "same guess for everything", m: R.on_graded_rows.global },
+] : [];
+const best = R ? Math.max(...rows.map((r) => r.m.median_ape)) : 1;
+const TIERS = ["High", "Medium", "Low"];
+const exp = R?.grader.coverage_expected;
+---
+<Base active="accuracy" title="Accuracy · resale grader">
+  <article class="prose-page">
+    <h1>How accurate is it?</h1>
+    <p class="lede muted">
+      A grade is only as good as its price estimate. Here's how the estimate was checked: it was tested once, on listings it had never seen,
+      using settings chosen and written down before that test ran.
+    </p>
+
+    {!rep && (
+      <div class="card">
+        <p class="label">Pending</p>
+        <p class="muted">The single pre-registered test run hasn't been published yet. The method below is fixed; the numbers will appear here once it runs.</p>
+      </div>
+    )}
+
+    {rep && (
+      <>
+        <section class="card">
+          <p class="label">Median error on {rep.test_n.toLocaleString()} unseen listings</p>
+          <p class="muted small">Typical miss as a share of the actual price (median absolute percentage error). Lower is better. Every method is scored on the same {pct(R.grader.graded_rate)} of listings the grader was willing to grade.</p>
+          <div class="acc">
+            {rows.map((r) => (
+              <div class={`acc-row ${r.k === "grader" ? "me" : ""}`}>
+                <span><b>{r.name}</b><span class="faint small"> · {r.note}</span></span>
+                <span class="acc-bar"><i style={`width:${(r.m.median_ape / best) * 100}%`} /></span>
+                <span class="mono">{pct(r.m.median_ape)}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <div class="acc-grid">
+          <section class="card">
+            <p class="label">Confidence means something</p>
+            <p class="muted small">Error by the confidence label shown on the grade card.</p>
+            <table class="cx-table">
+              <thead><tr><th>Confidence</th><th>Share</th><th>Median error</th><th>Within 25%</th></tr></thead>
+              <tbody>
+                {TIERS.filter((t) => R.by_tier[t]).map((t) => (
+                  <tr><td>{t}</td><td class="mono">{pct(R.by_tier[t].n / R.grader.n)}</td><td class="mono">{pct(R.by_tier[t].median_ape)}</td><td class="mono">{pct(R.by_tier[t].within_25)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+          <section class="card">
+            <p class="label">Honest caveats</p>
+            <ul class="small muted tight">
+              <li><b>Range coverage:</b> the actual price landed inside the middle-half band {pct(R.grader.coverage)} of the time. With a handful of comps the expected rate is below 50%: {pct(exp)} for these sample sizes.</li>
+              <li><b>Relists:</b> {pct(R.relist_share)} of test listings had a near-identical twin in the index. Without them, median error is {pct(R.grader_no_relists.median_ape)}.</li>
+              <li><b>Not graded:</b> {pct(1 - R.grader.graded_rate)} of listings had too few comparables, so they get "Not enough data" rather than a guess.</li>
+              <li><b>Asking prices, not sales:</b> the Mercari dataset lists prices; it doesn't confirm sales.</li>
+            </ul>
+          </section>
+        </div>
+      </>
+    )}
+
+    <section class="card">
+      <p class="label">Method</p>
+      <ol class="small muted tight">
+        <li>All {(rep?.rows_total ?? 1481661).toLocaleString()} Mercari listings were split by a hash of their ID: 80% become the searchable index, 10% tune settings, 10% are held out for one test.</li>
+        <li>Eleven settings variants (comp count, similarity threshold, condition matching, word-index cap, digit matching) were compared on the tuning split.</li>
+        <li>The winning settings and three expectations were saved to a pre-registration file{rep ? ` (${rep.preregistered.frozen_at.slice(0, 10)})` : ""} before the test split was touched.</li>
+        <li>The test ran once. Every run is appended to a log that is never rewritten.</li>
+      </ol>
+      {rep && <p class="mono small faint">Frozen settings: {Object.entries(rep.config).filter(([k]) => k !== "extra" && k !== "fee_preset").map(([k, v]) => `${k}=${v}`).join(" · ")}</p>}
+      {rep && (
+        <ul class="small tight">
+          {rep.preregistered.expectations.map((e: string) => <li class="muted">Expected: {e}</li>)}
+        </ul>
+      )}
+    </section>
+  </article>
+</Base>

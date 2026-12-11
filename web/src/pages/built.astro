@@ -1,0 +1,165 @@
+---
+import Base from "../layouts/Base.astro";
+import "../styles/app.css";
+import { readProvenance } from "../lib/report";
+import { EXPLAIN } from "../content/explain";
+import type { Provenance } from "../lib/provenance";
+const P = readProvenance() as Provenance | null;
+const zaneRows = P?.files.filter((f) => f.owner === "zane") ?? [];
+const aiRows = P?.files.filter((f) => f.owner === "ai") ?? [];
+const zl = zaneRows.reduce((a, r) => a + r.lines, 0);
+const al = aiRows.reduce((a, r) => a + r.lines, 0);
+const share = zl + al ? zl / (zl + al) : 0;
+const fns = P?.functions ?? [];
+const called = fns.filter((f) => f.called);
+const notCalled = fns.filter((f) => !f.called);
+const buildBy = P?.build_calls.zane_by_fn ?? {};
+const exCalls = P ? Object.values(P.example_calls).map((e) => e.grade) : [];
+const avg = (k: "zane" | "ai") => exCalls.length ? Math.round(exCalls.reduce((a, c) => a + c[k], 0) / exCalls.length) : 0;
+const explains = Object.values(EXPLAIN);
+const quoted = explains.filter((e) => e.status === "from-readme");
+const drafted = explains.filter((e) => e.status === "draft-from-code");
+const sha = P?.lock.sha ?? "";
+const DECIDED = [
+  ["The submission itself", "Scope (with his TA), the HashMap, AttributeIndex, price search and priceStats, the unit tests, the benchmarks and the written analysis"],
+  ["Who the app is for", "Recruiters, as a portfolio piece"],
+  ["How the internals show up", "An X-ray toggle on the normal product view, not a separate tutorial"],
+  ["Division of labour", "AI builds the whole app and grader; he reviews the text and UI/UX. His own work is the submission."],
+  ["What the X-ray must show", "Hash map + probing, the index + smallest-first intersection, benchmarks + Big-O"],
+  ["How smart the grader is", "His proposal's spec plus a backtest; no TF-IDF"],
+  ["Look", "\"Engine room\": dark throughout"],
+  ["Data", "Read Kaggle's rules himself: public use is fine, so real listings ship (a 100k-listing sample)"],
+  ["Explanations", "Quote his README and analysis; where his docs say nothing, AI drafts from his code, labelled as a draft"],
+];
+const AI_DID = [
+  "Laid out the options he chose between (three app directions, three visual styles)",
+  "Wrote every file outside vendor/: grader, backtest, build tools, tests for the grader, this site, the in-browser engine, all visualizations",
+  "Tuned the grader on validation listings and ran the one pre-registered test",
+  "Drafted the UI copy for his review, and the one explanation his docs don't cover yet (djb2)",
+  "Found quirks in his HashMap and reported them to him; it never patched his code, it works around them",
+];
+---
+<Base active="built" title="Who built what · resale grader">
+  <article class="prose-page built">
+    <h1>Who built what</h1>
+    <p class="lede muted">
+      Zane hand-wrote the data structures for CSE 20312. Everything around them, the grader, this site and the X-ray, was built with AI
+      at his direction, for his review. This page measures the split instead of just claiming it.
+    </p>
+    <p class="legend small">
+      <span><span class="own own-zane"><i aria-hidden="true"></i>Zane's code</span> <span class="muted">hand-written, run unmodified</span></span>
+      <span><span class="own own-ai"><i aria-hidden="true"></i>Built with AI</span> <span class="muted">everything else in this repo</span></span>
+    </p>
+
+    <section class="card">
+      <p class="label">Where the line came from: his README</p>
+      <blockquote class="ex-quote big">
+        <p>The original proposal included a full resale grading system. After discussing the scope with my TA, I focused the final project on listing search and price statistics. This provides a foundation for a future resale grading application.</p>
+      </blockquote>
+      <p class="faint small">README, introduction. And under "Future work":</p>
+      <blockquote class="ex-quote big">
+        <p>The index can be reused by a separate application to find comparable listings and eventually estimate resale value, profit, and margins. Title similarity, automatic grading, and a graphical interface are outside the scope of this submission.</p>
+      </blockquote>
+      <p class="small muted">This app is that future application: the grading, title matching and interface he scoped out, built by AI on top of his index.</p>
+    </section>
+
+    {P && (
+      <section class="card">
+        <p class="label">Lines of code (non-blank, counted from git)</p>
+        <div class="loc-bar" role="img" aria-label={`Zane ${zl} lines, AI ${al} lines`}>
+          <span class="loc-z" style={`width:${(share * 100).toFixed(1)}%`}></span><span class="loc-a"></span>
+        </div>
+        <div class="split-cols">
+          <div>
+            <h2 class="col-h"><span class="own own-zane"><i aria-hidden="true"></i>Zane</span> <b class="mono">{zl.toLocaleString()}</b> lines</h2>
+            <table class="cx-table">
+              <tbody>{zaneRows.map((r) => <tr><td><code>{r.group}</code><div class="faint small">{r.label}</div></td><td class="mono">{r.lines}</td></tr>)}</tbody>
+            </table>
+          </div>
+          <div>
+            <h2 class="col-h"><span class="own own-ai"><i aria-hidden="true"></i>AI</span> <b class="mono">{al.toLocaleString()}</b> lines</h2>
+            <table class="cx-table">
+              <tbody>{aiRows.map((r) => <tr><td><code>{r.group}</code><div class="faint small">{r.label}</div></td><td class="mono">{r.lines}</td></tr>)}</tbody>
+            </table>
+          </div>
+        </div>
+        <p class="small muted">
+          His side counts only the files this app runs, plus their unit tests. The course grades his whole submission, which also has
+          a CLI, data loading, more tests, a benchmark script, a plotting script, and his README and written analysis. This site
+          doesn't run those, so they aren't counted here.
+          {P.commits.ai_coauthored === P.commits.total ? " Every commit in this app's repo is marked as co-authored by Claude." : ""}
+        </p>
+      </section>
+    )}
+
+    {P && (
+      <section class="card">
+        <p class="label">The boundary: the only places the app touches his code</p>
+        <p class="small muted">
+          The app imports his three files and calls {called.length} of his {fns.length} functions. It never calls
+          {" "}{notCalled.map((f, i) => <><code>{f.qualname}</code>{i < notCalled.length - 1 ? ", " : ""}</>)}.
+          Counts come from a profiler hook (<code>sys.setprofile</code>; a generator counts once) while <code>tools/export_provenance.py</code> ran the
+          same code the browser runs. His <code>AttributeIndex.build</code> and <code>searchLinear</code> read rows through a small AI-built
+          stand-in for pandas (<code>grader/data.py</code>), because pandas doesn't ship to the browser.
+        </p>
+        <div class="who-split">
+          <div class="who-n zane"><span class="own own-zane"><i aria-hidden="true"></i>Zane</span><b class="mono">{(P.build_split.attribute_index / 1e6).toFixed(1)}M</b><span class="muted small">calls inside his AttributeIndex.build to index 100k listings (the AI word index adds {(P.build_split.keyword_index / 1e6).toFixed(1)}M calls into his HashMap)</span></div>
+          <div class="who-n zane"><span class="own own-zane"><i aria-hidden="true"></i>Zane</span><b class="mono">~{avg("zane")}</b><span class="muted small">calls into his code per grade (example average)</span></div>
+          <div class="who-n ai"><span class="own own-ai"><i aria-hidden="true"></i>AI</span><b class="mono">~{avg("ai")}</b><span class="muted small">calls into the grader per grade</span></div>
+        </div>
+        <ul class="fn-list">
+          {called.map((f) => (
+            <li>
+              <span class="mono fn-n" title="calls while building the index">{buildBy[f.key] ? `${buildBy[f.key] >= 1e6 ? (buildBy[f.key] / 1e6).toFixed(1) + "M" : buildBy[f.key] >= 1e3 ? Math.round(buildBy[f.key] / 1e3) + "k" : buildBy[f.key]}` : "query"}</span>
+              <details class="src-view">
+                <summary><code>{f.qualname}</code> <span class="faint mono">{f.file} · lines {f.start}–{f.end}</span></summary>
+                <pre class="code"><code>{f.source.split("\n").map((l, i) => <span class="cl"><i class="ln">{f.start + i}</i>{l || " "}{"\n"}</span>)}</code></pre>
+              </details>
+            </li>
+          ))}
+        </ul>
+        <p class="faint small">Left column: calls into each function while both indexes were built (his AttributeIndex, and the AI word index stored in his HashMap). "query" = only called when grading or searching.</p>
+      </section>
+    )}
+
+    {P && (
+      <section class="card">
+        <p class="label">Proof it's unmodified</p>
+        <p class="small muted">
+          A build tool copies his files byte for byte with <code>git show</code> (nothing is ever run inside his repo), marks them read-only, and
+          records a sha256 for each. <code>tools/check_vendor.py</code> re-checks them against that record, and the export step re-hashes them. Status when this page was generated: <b>{P.lock.all_ok ? "all match" : "MISMATCH"}</b>, commit <code>{sha.slice(0, 7)}</code>.
+        </p>
+        <table class="cx-table">
+          <thead><tr><th>File</th><th>sha256</th><th></th></tr></thead>
+          <tbody>{P.lock.files.map((f) => <tr><td><code>{f.path.replace("vendor/", "")}</code></td><td class="mono faint">{f.sha256.slice(0, 16)}…</td><td>{f.ok ? "✓" : "✗"}</td></tr>)}</tbody>
+        </table>
+        <p class="small muted">His HashMap has a few known quirks (for example, its <code>loadFactor()</code> reports one more key than the map holds). The app works around them in its own code and never patches his; fixing them is his call.</p>
+      </section>
+    )}
+
+    <section class="card">
+      <p class="label">Who decided what</p>
+      <div class="split-cols">
+        <div>
+          <h2 class="col-h"><span class="own own-zane"><i aria-hidden="true"></i>Zane decided</span></h2>
+          <dl class="decided">{DECIDED.map(([k, v]) => <><dt>{k}</dt><dd class="muted">{v}</dd></>)}</dl>
+        </div>
+        <div>
+          <h2 class="col-h"><span class="own own-ai"><i aria-hidden="true"></i>AI did</span></h2>
+          <ul class="tight small muted">{AI_DID.map((t) => <li>{t}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <p class="label">Whose words</p>
+      <p class="small muted">
+        The X-ray's {explains.length} explanations: <b>{quoted.length}</b> are quoted word for word from his <code>docs/analysis.md</code>
+        (commit {P?.submission.docs_sha ?? "ce48b60"}) and marked "in his words"; <b>{drafted.length}</b> {drafted.length === 1 ? "is an AI summary" : "are AI summaries"} of his code
+        ({drafted.map((d) => d.title).join(", ")}), marked as such. The Big-O table quotes his complexity table, plus one row for the AI-built grader.
+        All other copy on the site was written by AI for his review.
+      </p>
+      {P && <p class="small muted">His submission README's own AI note: <q>{P.submission.ai_note}</q></p>}
+    </section>
+  </article>
+</Base>
